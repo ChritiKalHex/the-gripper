@@ -44,8 +44,7 @@ enum Phase { IDLE, ACCEL, CRUISE, DECEL };
 struct Axis {
   ExcelStepper stepper;
   uint8_t id;
-  uint8_t pls;
-  uint8_t coff;
+  uint8_t pls;  uint8_t coff;
   uint8_t oheat;
   bool invert;
   bool enabled;
