@@ -11,6 +11,7 @@
 // z end: where the screw attaches to the plank
 // z tip: bottom of the plank
 // arm.solve(dl1, da, p) <- this will tell you if the geometery is possible and update p with the postions
+// create 2 LeadScrew objects and set the stepsPerInch variable
 
 
 struct Vec2 { float x, y; };
@@ -53,10 +54,16 @@ struct ActuatorTriangle {
     }
 };
 
+struct LeadScrew{
+    float stepsPerInch;
+    float dlFromSteps(long steps) const { return steps / stepsPerInch; }
+    long stepsFromDl(float dl) const { return dl * stepsPerInch; }
+};
+
 struct TwoPose {
     Vec2 y, x, m2, zEnd, tip;
     float theta1;  // arm 1 rotation about P
-    float theta2;  // link z absolute rotation (theta1 + rotation relative to arm 1)
+    float theta2;  // z rotation about x
 };
 
 class TwoActuatorArm {
@@ -64,13 +71,12 @@ public:
     TwoActuatorArm(Vec2 P, Vec2 b, Vec2 y0, Vec2 x0, Vec2 m20, Vec2 zEnd0, Vec2 tip0)
         : P_(P), y0_(y0), x0_(x0), m20_(m20), z0_(zEnd0), t0_(tip0) {
         a1_.init(P, b, y0);
-        a2_.init(x0, m20, zEnd0);  // pivot x, base m2 on arm 1, lever = end of z
+        a2_.init(x0, m20, zEnd0);
     }
 
     float referenceLength1() const { return a1_.l0; }
     float referenceLengthA() const { return a2_.l0; }
 
-    // dl1 = change in actuator 1 length, da = change in lead screw length a.
     bool solve(float dl1, float da, TwoPose &out) const {
         float th1, rel2;
         if (!a1_.rotation(dl1, th1)) return false;
