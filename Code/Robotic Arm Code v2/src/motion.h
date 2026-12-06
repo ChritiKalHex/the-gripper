@@ -1,6 +1,6 @@
 #pragma once
 // ===========================================================================
-// motion.h - step generation + velocity/position planning. Pure C++ (no Arduino),
+// motion.h - step generation + velocity/position planning. Pure C++,
 // so the exact code that runs on the ESP32 is also unit-tested on a PC.
 //
 //  StepGen : runs in a 20 kHz timer ISR. Phase accumulator ("DDS"): every tick adds

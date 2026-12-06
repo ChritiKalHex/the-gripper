@@ -19,7 +19,9 @@
 #include "motion.h"
 #include "wrist.h"
 #include "pad.h"
-#include "stepper_bank.h"
+#include "stepper.h"
+#include <WiFi.h>
+#include <esp_wifi.h>
 #if USE_BLUEPAD32
 #include <Bluepad32.h>
 #endif
@@ -148,6 +150,8 @@ static void applyPad(const Pad& p) {
   if (pressed & BTN_Y)     { wristZero(); }
   if (pressed & BTN_START) { setEnabled(!enabled); Serial.println(enabled ? F("Motors enabled") : F("Motors free")); }
   if (pressed & BTN_BACK)  { printStatus(); }
+  // dpad left/right to send to the other esp to switch between drinks dispensed (ESP Now)
+  // button X to send to the other esp to be used to serve the drink (ESP Now)
   if (!enabled) return;
 
   float s = SPEED_LEVELS[speedLevel];
