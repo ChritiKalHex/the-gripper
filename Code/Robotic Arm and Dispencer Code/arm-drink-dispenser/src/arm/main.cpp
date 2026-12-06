@@ -1,5 +1,5 @@
 // ===========================================================================
-//  ARM ESP: motors + claw.  Talks to the Pi over USB serial (or to you, in the
+//  ARM ESP: motors + claw.  Talks to the Pi over USB serial (or to computer, in the
 //  PlatformIO monitor). See lib/protocol/Protocol.h for the command list.
 // ===========================================================================
 #include <Arduino.h>
@@ -7,6 +7,7 @@
 #include "Axis.h"
 #include "Wrist.h"
 #include "Protocol.h"
+#include "AngleSensor.h"
 #include "config.h"
 #include "StepperHW.h"
 
@@ -25,6 +26,12 @@ Axis* axes[AX_COUNT] = {&shoulder, &elbow, &base, &pitch, &roll};
 StepperHW hw[5] = {StepperHW(cfg::M1_SHOULDER), StepperHW(cfg::M2_ELBOW), StepperHW(cfg::M3_BASE),
                    StepperHW(cfg::M4_WRIST_A),  StepperHW(cfg::M5_WRIST_B)};
 
+// ---- sensor variables --------------------------------------------------------
+AngleSensor shoulderPot{cfg::shoulderPotCal()};
+AngleSensor elbowPot{cfg::elbowPotCal()};
+uint32_t lastPotUs = 0;
+
+// ---- robot claw ---------------------------------------------------------
 Servo claw;
 int clawDeg = cfg::CLAW_START_DEG;
 bool driversEnabled = false;
@@ -49,12 +56,17 @@ bool wristIsMoving() { return pitch.velocity() != 0.0f || roll.velocity() != 0.0
 
 void sendStatus() {
   // pos = user coords (mm for SH/EL, degrees for BASE/PITCH/ROLL).
-  // For SH/EL, user == home-relative, which is what kinematics.h's dl wants (plus its l0).
-  Serial.printf("STAT en=%d spd=%.2f pos=%.2f,%.2f,%.2f,%.2f,%.2f claw=%d lim=%d,%d,%d,%d,%d\n",
+  // pot = filtered pot readings in mV (use these to calibrate); ang = shoulder, elbow, forearm-from-ground
+  // in degrees; ok = pot reading sane (0 = wiper at a rail / disconnected).
+  const float sh = shoulderPot.angleDeg(), el = elbowPot.angleDeg();
+  Serial.printf("STAT en=%d spd=%.2f pos=%.2f,%.2f,%.2f,%.2f,%.2f claw=%d lim=%d,%d,%d,%d,%d "
+                "pot=%.0f,%.0f ang=%.1f,%.1f,%.1f ok=%d,%d\n",
                 driversEnabled, speedScale,
                 shoulder.position(), elbow.position(), base.position(), pitch.position(), roll.position(),
                 clawDeg,
-                shoulder.limitState(), elbow.limitState(), base.limitState(), pitch.limitState(), roll.limitState());
+                shoulder.limitState(), elbow.limitState(), base.limitState(), pitch.limitState(), roll.limitState(),
+                shoulderPot.raw(), elbowPot.raw(), sh, el, sh + el,
+                shoulderPot.ok(), elbowPot.ok());
 }
 
 void ok()                  { Serial.println("OK"); }
@@ -110,6 +122,11 @@ void handleLine(const char* line) {
 // ---- Arduino entry points --------------------------------------------------
 void setup() {
   Serial.begin(115200);
+  // Warm up the ADC through analogRead() BEFORE anything else touches it (this is the call order our bare
+  // adc_test used, which worked). First use of the ADC driver happens here, not mid-loop.
+  analogReadResolution(12);
+  (void)analogRead(cfg::PIN_POT_SHOULDER);
+  (void)analogRead(cfg::PIN_POT_ELBOW);
   for (auto& m : hw) m.begin();
   claw.setPeriodHertz(50);
   claw.attach(cfg::PIN_CLAW, 500, 2400);
@@ -136,7 +153,14 @@ void loop() {
   if (a) hw[3].pulse(a);
   if (b) hw[4].pulse(b);
 
-  // 3) telemetry
+  // 3) joint-angle pots: one sample each per POT_PERIOD_US (a burst of reads would stall the stepping above)
+  if ((uint32_t)(now - lastPotUs) >= cfg::POT_PERIOD_US) {
+    lastPotUs = now;
+    shoulderPot.addSample((float)analogReadMilliVolts(cfg::PIN_POT_SHOULDER));
+    elbowPot.addSample((float)analogReadMilliVolts(cfg::PIN_POT_ELBOW));
+  }
+
+  // 4) telemetry
   const uint32_t ms = millis();
   if (ms - lastStatusMs >= cfg::STATUS_PERIOD_MS) { lastStatusMs = ms; sendStatus(); }
 }

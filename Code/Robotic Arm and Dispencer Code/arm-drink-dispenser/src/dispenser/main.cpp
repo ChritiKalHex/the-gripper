@@ -9,7 +9,7 @@
 #include <Arduino.h>
 #include "Protocol.h"
 
-// TODO: your GPIOs + relay polarity. Most cheap relay boards are ACTIVE-LOW.
+// GPIOs + relay polarity. Most cheap relay boards are ACTIVE-LOW.
 constexpr uint8_t  RELAY_PINS[] = {4, 5, 6};          // 3 of the 8 channels
 constexpr int      NUM_VALVES   = sizeof(RELAY_PINS) / sizeof(RELAY_PINS[0]);
 constexpr bool     RELAY_ACTIVE_LOW = true;

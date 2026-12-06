@@ -1,8 +1,6 @@
 # Arm drink dispenser firmware
 
-Two ESP32s, one repo, one serial protocol. The Pi (Viam) is the brain; these boards are
-the wired, safe, boring muscle.
-
+Two ESP32s are connected via serial to a Raspberry Pi (Viam) that acts as the brain; the microcontrollers are the muscles of the robot.
 ```
 platformio.ini            3 envs: arm_esp, dispenser_esp, native (tests)
 lib/motion/               Axis + Wrist: pure math, no pins. Shared + unit-tested.
@@ -26,10 +24,10 @@ pi/                       Host-side scripts (your laptop now, the Pi later). Nev
 ## Using the Xbox controller (Ubuntu or macOS)
 ```
 pip install pygame pyserial
-python3 pi/gamepad_bridge.py --monitor      # 1. is it seen? do buttons/sticks/signs look right?
-python3 pi/gamepad_bridge.py --dry-run      # 2. prints the commands it WOULD send
-python3 pi/gamepad_bridge.py --auto         # 3. finds both ESPs by asking "ID?" (opening a port resets the ESP, ~3 s each)
-python3 pi/gamepad_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1    # or name the ports
+python3 pi/controller_bridge.py --monitor      # 1. is it seen? do buttons/sticks/signs look right?
+python3 pi/controller_bridge.py --dry-run      # 2. prints the commands it WOULD send
+python3 pi/controller_bridge.py --auto         # 3. finds both ESPs by asking "ID?" (opening a port resets the ESP, ~3 s each)
+python3 pi/controller_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1    # or name the ports
 ```
 - Wired USB first; Bluetooth once that works. Newer Xbox controllers (One S and later) support Bluetooth. Older ones need a cable or the Xbox wireless dongle.
 - Close the PlatformIO monitor first. One program per serial port.

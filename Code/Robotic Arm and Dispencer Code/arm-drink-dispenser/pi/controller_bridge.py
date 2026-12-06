@@ -4,21 +4,21 @@ Xbox controller -> text commands (Laptop or Raspberry Pi) -> the ESPs.
 
     pip install pygame pyserial
 
-    python3 gamepad_bridge.py --monitor                 # 1) check the controller is seen + mapped
-    python3 gamepad_bridge.py --dry-run                 # 2) print commands, touch no hardware
-    python3 gamepad_bridge.py --auto                    # 3) find both ESPs by asking them "ID?"
-    python3 gamepad_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1     # or name the ports
+    python3 controller_bridge.py --monitor                 # 1) check the controller is seen + mapped
+    python3 controller_bridge.py --dry-run                 # 2) print commands, touch no hardware
+    python3 controller_bridge.py --auto                    # 3) find both ESPs by asking them "ID?"
+    python3 controller_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1    # or name the ports
 
 Either ESP is optional: give only --arm and the valve buttons just do nothing.
 Close the PlatformIO monitor first; only one program can hold a serial port.
 
 CONTROLS (all of this lives in Mapper.update below; edit freely)
-  LT / RT          jog shoulder / elbow         LB / RB    reverse LT / RT while held
-  Right stick X    base                         Left stick up/down = pitch, left/right = roll
-  Start            enable motors                B          STOP everything (also closes valves)
-  A                wrist: set home here         Y          wrist: set zero here (twice = back to home)
-  D-pad up/down    speed +/- 10%                Back       print status
-  X                select next valve            Guide      open/close the selected valve
+  LT / RT               jog shoulder / elbow         LB / RB    reverse LT / RT while held
+  Right stick X-axis    base                         Left stick up/down = pitch, left/right = roll
+  Start                 enable motors                B          STOP everything (also closes valves)
+  A                     wrist: set home here         Y          wrist: set zero here (twice = back to home)
+  D-pad up/down         speed +/- 10%                Back       print status
+  X                     select next valve            Guide      open/close the selected valve
 After B, sticks/triggers are ignored until you let go of all of them.
 """
 import argparse
