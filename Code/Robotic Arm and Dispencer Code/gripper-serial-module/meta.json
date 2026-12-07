@@ -1,0 +1,30 @@
+{
+  "$schema": "https://dl.viam.dev/module.schema.json",
+  "module_id": "the-grippers:gripper-serial-module",
+  "visibility": "public",
+  "url": "",
+  "description": "Serial bridge to the arm and dispenser ESP32s, plus controller teleop",
+  "markdown_link": "README.md",
+  "entrypoint": "dist/main",
+  "first_run": "",
+  "build": {
+    "build": "./build.sh",
+    "setup": "./setup.sh",
+    "path": "dist/archive.tar.gz",
+    "arch": [
+      "linux/amd64",
+      "linux/arm64",
+      "darwin/arm64"
+    ]
+  },
+  "models": [
+    {
+      "api": "rdk:component:generic",
+      "model": "the-grippers:gripper-serial-module:serial-bridge"
+    },
+    {
+      "api": "rdk:component:generic",
+      "model": "the-grippers:gripper-serial-module:teleop"
+    }
+  ]
+}
