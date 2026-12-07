@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>the-gripper</title>
+<style>
+  :root { color-scheme: dark; }
+  [hidden] { display: none !important; } /* .row sets display:flex, which would otherwise beat `hidden` */
+  body { font: 16px system-ui, sans-serif; max-width: 640px; margin: auto; padding: 12px; }
+  button { font: inherit; padding: 10px 16px; }
+  #stop { width: 100%; font-size: 2.5rem; font-weight: 800; padding: 28px; background: #c62828; color: #fff; border: 0; border-radius: 12px; position: sticky; top: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  pre { background: #8882; padding: 10px; border-radius: 8px; overflow-x: auto; }
+  .jog { min-width: 72px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .good { color: #4caf50; } .bad, #pouring { color: #ff5252; font-weight: 700; }
+</style>
+</head>
+<body>
+  <button id="stop">STOP</button>
+  <p>Machine: <span id="link" class="bad">not connected</span></p>
+  <form id="login" class="row" hidden>
+    <input id="host" placeholder="machine address (….viam.cloud)" required />
+    <input id="keyid" placeholder="API key ID" required autocomplete="off" />
+    <input id="key" type="password" placeholder="API key" required autocomplete="off" />
+    <button>Connect</button>
+  </form>
+  <div class="row">
+    <button id="enable" disabled>Enable</button><button id="disable" disabled>Disable</button>
+    <button id="resume" disabled>Resume gamepads</button>
+  </div>
+  <div class="row"><label>Speed <input id="speed" type="range" min="0" max="100" value="30" disabled /></label><span id="speedval">30%</span></div>
+  <div class="row">
+    <button class="drink" data-drink="tea" disabled>Tea</button>
+    <button class="drink" data-drink="juice" disabled>Juice</button>
+    <button class="drink" data-drink="water" disabled>Water</button>
+    <label>seconds <input id="secs" type="number" min="0.5" max="10" step="0.5" value="2" style="width:5em" /></label>
+  </div>
+  <p id="pouring"></p>
+  <h3>Jog (hold to move)</h3>
+  <div class="row"><label>Jog power <input id="power" type="range" min="5" max="100" value="20" /></label><span id="powerval">20%</span></div>
+  <div id="jogs"></div>
+  <div class="row"><label>Claw <input id="claw" type="range" min="0" max="180" value="90" disabled /></label><span id="clawval">90°</span></div>
+  <h3>Arm</h3><pre id="arm-esp">waiting…</pre>
+  <h3>Dispenser</h3><pre id="dispenser-esp">waiting…</pre>
+  <h3>Log</h3><pre id="log"></pre>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
