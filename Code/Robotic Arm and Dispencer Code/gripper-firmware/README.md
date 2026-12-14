@@ -46,13 +46,135 @@ python3 pi/controller_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1    #
 - `STOP` halts motion; whether it also releases the motors is `STOP_DISABLES_DRIVERS` in config.h.
 - Dispenser closes every valve if the Pi is silent for 1 s while a valve is open. Keep sending `PING`.
 
-## Assumptions
-- Boards: ESP32-S3 N16R8 (confirmed). The `[esp32_common]` section in platformio.ini overrides flash size, partition table and `memory_type = qio_opi` for it.
-- Serial link: use the devkit's **UART** USB-C port (the one with the USB-serial chip), not the one labelled USB. `Serial` is UART0 on that port. To use the native USB port instead you'd need `-DARDUINO_USB_CDC_ON_BOOT=1` and the port renumbers on reset.
-- Step generation is software-timed in `loop()` (no stepper library). If you later hear jitter at high speeds, swap `StepperHW::pulse` for a hardware-timed library; nothing above it changes.
-- A = "set wrist home here", Y = "set zero here", Y twice = "zero back to home". If you meant A to *drive* the wrist home, that's `MOVE PITCH 0` + `MOVE ROLL 0` on the Pi side.
+# Shoulder and elbow calibration
 
-## Not yet done
-- Limit-switch homing for shoulder/elbow
-- Raising the baud rate (115200 is plenty for 20 Hz status; 921600 is a one-line change on both sides)
-- The Viam module (wrap `pi/serial_repl.py`'s send/receive, stable port names via `/dev/serial/by-id/`)
+Calibrates two things: how many motor steps make 1 mm (`stepsPerUnit`), and what each joint pot reads at known actuator positions.
+
+The motors are open-loop. The firmware counts pulses sent, not motion, so a stall goes unnoticed until a pot sync corrects the count.
+
+## Conventions
+
+| Term | Meaning |
+|---|---|
+| `mm` | Actuator extension from **fully retracted** (current length minus retracted length) |
+| Positive direction | Extend |
+| Shoulder `deg` | Upper arm angle from the ground |
+| Elbow `deg` | Forearm angle minus shoulder angle (firmware adds the two to get the forearm angle) |
+
+## Safety
+
+- The dashboard STOP is software, not an emergency stop. Keep a hand near the power switch.
+- Support the arm so it cannot fall.
+- Until the limits are updated (step 5), nothing stops an actuator from driving into its end stop.
+- Only one program can use the ESP's serial port. Close the monitor before the Viam module connects.
+- Reconnecting resets the ESP: position returns to 0 and drivers are disabled.
+
+## Where things are
+
+| File | Lines | Contents |
+|---|---|---|
+| `src/arm/config.h` | 18-19 | Shoulder and elbow pins, `invertDir` |
+| `src/arm/config.h` | 30-31 | Pot angle calibration |
+| `src/arm/config.h` | 55-56 | Shoulder `stepsPerUnit` and limits |
+| `src/arm/config.h` | 61-62 | Elbow `stepsPerUnit` and limits |
+| `lib/motion/Axis.cpp` | 105-108 | Step counting (no edits needed) |
+
+Line numbers are as of 2026-12-14.
+
+## 0. Before the arm is assembled
+
+- [ ] `pio test -e native` passes (in `gripper-firmware`)
+- [ ] `python3 -m unittest discover -s tests -v` passes (in `gripper-serial-module`)
+- [ ] Pots wired: VCC to 3V3, GND to GND, shoulder OUT to GPIO 1, elbow OUT to GPIO 2
+- [ ] Each pot reads smoothly when turned by hand (`python3 pi/pot_watch.py <port>`)
+- [ ] A measured 90 degree turn changes the reading by roughly 900 mV
+- [ ] `pot_status` works from the Viam CONTROL tab
+
+When mounting the pots:
+
+- Clock each pot so the middle of the joint's travel reads about 1650 mV.
+- Fix body and shaft rigidly. Any slip invalidates the calibration.
+- Route pot wires away from stepper wires.
+
+## 1. Steps per mm
+
+Can be done on a bare actuator. Set the driver's full/half step (F/H) switch first and do not change it afterwards. Start mid-stroke.
+
+```
+pio device monitor -e arm_esp
+```
+
+Status lines scroll constantly; typing still works.
+
+1. `EN 1`
+2. `SPEED 0.2` (1 mm/s)
+3. `MOVE EL 1` to take up slack. It must extend. If it retracts, flip `invertDir` (line 19 elbow, line 18 shoulder), re-upload, restart.
+4. Measure pin to pin: L0.
+5. `MOVE EL 3`, measure: L1. Commanded 2 mm.
+6. If sensible, `MOVE EL 13`, measure: L2. Commanded 10 mm from L1.
+7. New value = old value x commanded / measured.
+8. Edit line 61 (elbow) or 55 (shoulder), then `pio run -e arm_esp -t upload`.
+9. Repeat a 10 mm move to confirm.
+
+Use `SH` for the shoulder.
+
+## 2. Capture pot poses
+
+1. Retract both actuators fully. Connect the ESP to the Pi and close any monitor.
+2. Record each retracted length, pin to pin.
+3. In the Viam CONTROL tab, on `arm-esp`, send `{"command":"pot_status"}`. Check `pot_ok` is true.
+4. Move to 4-5 poses across the range using the dashboard or Xbox controller. Always arrive while extending. Do not go below retracted.
+5. At each pose, hold still, measure `mm` and `deg`, and send:
+
+```json
+{"command":"pot_capture","joint":"EL","deg":30,"mm":40}
+```
+
+| Joint | Pose | mm | deg | returned mv |
+|---|---|---|---|---|
+| | | | | |
+
+6. Run `pot_status`. Expect `ready_for_sync: true`, `mv` changing steadily with `mm`, and `fit_error_deg` within about 2.
+
+`{"command":"pot_clear","joint":"EL"}` removes **all** points for that joint.
+
+## 3. Sync
+
+1. Dry run (changes nothing):
+
+```json
+{"command":"pot_sync","joint":"EL","dry_run":true,"force":true}
+```
+
+2. Compare `target_mm` with your own measurement. If they disagree, do not apply.
+3. Apply:
+
+```json
+{"command":"pot_sync","joint":"EL","force":true}
+```
+
+`force` skips the 10 mm safety cap, which a first sync after power-up can exceed.
+
+## 4. Fix displayed angles
+
+1. `{"command":"pot_snippet"}`
+2. Replace lines 30-31 of `config.h` with the output and upload.
+
+## 5. Set real limits
+
+1. In `config.h` lines 56 and 62, set `minPos = 0` and `maxPos = <stroke in mm>`.
+2. Upload.
+
+From now on, **sync before moving**: power up, dry run, sync, then enable. Before the sync the firmware thinks it is at 0 and will refuse to retract.
+
+## Troubleshooting
+
+| Message or symptom | Check |
+|---|---|
+| `no fresh telemetry from the arm ESP` | USB cable, `status` on `arm-esp` |
+| `pot reads at/near a rail` | Wiring, or pot clocking on the joint |
+| `pot moved N mV during capture` | Hold the joint still; look for a loose wire or mount |
+| `outside the calibrated poses` | Capture a pose nearer the end of travel |
+| `unknown arm command 'pot_capture'` | The Pi is running an older module version |
+
+Calibration is saved on the Pi as `pot-calibration.json` in the module data folder. Redo it if a pot is remounted.

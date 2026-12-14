@@ -164,6 +164,14 @@ class PotCalTests(unittest.TestCase):
             self.assertEqual(len(c2.points["SH"]), 2)
             snip = c2.snippet()
             self.assertIn("shoulderPotCal", snip); self.assertIn("need >= 2", snip)      # elbow not done yet
+    def test_mm_from_mv_follows_the_poses(self):
+    c = PotCalibration(None)
+    for mv, deg, mm in ((1800, 60, 90), (1000, 0, 10), (1300, 30, 40)):  # unsorted on purpose
+        c.add("EL", mv, deg, mm)
+    self.assertAlmostEqual(c.mm_from_mv("EL", 1150), 25)
+    self.assertAlmostEqual(c.mm_from_mv("EL", 1550), 65)
+    self.assertIsNone(c.mm_from_mv("EL", 2500))   # too far outside the poses
+    self.assertIsNone(c.mm_from_mv("SH", 1150))   # no poses yet
 
 
 class PotLink:
