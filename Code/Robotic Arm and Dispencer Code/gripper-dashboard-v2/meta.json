@@ -4,6 +4,10 @@
   "visibility": "public",
   "description": "Dashboard for the arm drink dispenser",
   "applications": [
-    { "name": "gripper-dashboard", "type": "single_machine", "entrypoint": "dist/index.html" }
+    {
+      "name": "gripper-dashboard",
+      "type": "single_machine",
+      "entrypoint": "dist/index.html"
+    }
   ]
 }

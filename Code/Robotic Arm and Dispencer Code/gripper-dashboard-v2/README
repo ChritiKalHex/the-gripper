@@ -2,14 +2,14 @@
 
 A web dashboard for the drink dispenser arm, built with the Viam TypeScript SDK and hosted as a Viam Application.
 
-## Setup (once)
+## Setup
 Install Node.js and the [Viam CLI](https://docs.viam.com/cli/), then:
 ```bash
 npm install
 viam login
 ```
 
-## Try it locally
+## Run locally
 Start the dev server:
 ```bash
 npm run dev
@@ -18,7 +18,7 @@ In a second terminal, using the port the dev server printed:
 ```bash
 viam module local-app-testing --app-url http://localhost:<port> --machine-id <machine-id>
 ```
-Open http://localhost:8012. **This controls the real hardware**, so keep clear of the arm.
+Open http://localhost:8012. **This controls the real hardware**.
 
 ## Launch or update
 ```bash
@@ -26,10 +26,7 @@ npm run build
 tar -czvf module.tar.gz meta.json dist/
 viam module upload --upload=module.tar.gz --platform=any --version=<new-version>
 ```
-The app is served at `https://<app-name>_<namespace>.viamapplications.com` (names come from `meta.json` and the org settings).
-Every upload goes live immediately and needs a higher version number. Hosting requires `"visibility": "public"` in `meta.json`, so never commit or bundle API keys.
-
-There is no reload step: save and the dev server refreshes locally; upload to update the hosted site.
+The app is served at the URL provided from the json and org settings. Every upload goes live immediately and needs a higher version number. Hosting requires `"visibility": "public"` in `meta.json`, so never commit or bundle API keys.
 
 ## Controls
 | Control | What it does |
@@ -42,4 +39,4 @@ There is no reload step: save and the dev server refreshes locally; upload to up
 | Drink buttons | Pour tea, juice or water for a set time |
 | Pot calibration | Records poses and syncs arm position from the potentiometers |
 
-STOP is a software button, not an emergency stop. Be ready to cut power.
+STOP is a software button, not a physical E-STOP.
