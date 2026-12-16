@@ -21,10 +21,10 @@ namespace cfg
   };
 
   constexpr DriverPins M1_SHOULDER{4, 5, 255, false}; // UDK2120A #1 -> PK266MA
-  constexpr DriverPins M2_ELBOW{21, 20, 255, false};  // UDK2120A #2 -> PK266MA
-  constexpr DriverPins M3_BASE{15, 16, 255, false};   // TB6600 -> NEMA23
-  constexpr DriverPins M4_WRIST_A{18, 17, 255, true}; // TB6600 -> NEMA23
-  constexpr DriverPins M5_WRIST_B{7, 6, 255, true};   // TB6600 -> NEMA23 (Mirrored wiring, so invert direction)
+  constexpr DriverPins M2_ELBOW{6, 7, 255, false};  // UDK2120A #2 -> PK266MA
+  constexpr DriverPins M3_BASE{9, 10, 255, false};   // TB6600 -> NEMA23
+  constexpr DriverPins M4_WRIST_A{15, 16, 255, false}; // TB6600 -> NEMA23
+  constexpr DriverPins M5_WRIST_B{17, 18, 255, true};   // TB6600 -> NEMA23 (Mirrored wiring, so invert direction)
 
   constexpr uint8_t PIN_CLAW = 14; // gripper servo signal
 
@@ -95,9 +95,9 @@ namespace cfg
   inline AxisConfig base()
   { // continuous rotation, degrees, no limits
     AxisConfig c;
-    c.stepsPerUnit = 400; // measure
-    c.maxSpeed = 30;
-    c.accel = 60;
+    c.stepsPerUnit = 200; // measure
+    c.maxSpeed = 5;
+    c.accel = 10;
     return c;
   }
   inline AxisConfig pitch()
