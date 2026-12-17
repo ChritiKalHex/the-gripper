@@ -10,7 +10,6 @@
 #include "config.h"
 #include "StepperHW.h"
 #include "EncoderHW.h"
-#include "QuadEncoder.h"
 
 Axis shoulder{cfg::shoulder()};
 Axis elbow{cfg::elbow()};
@@ -29,9 +28,6 @@ StepperHW hw[5] = {StepperHW(cfg::M1_SHOULDER), StepperHW(cfg::M2_ELBOW), Steppe
 AngleSensor shoulderPot{cfg::shoulderPotCal()};
 AngleSensor elbowPot{cfg::elbowPotCal()};
 uint32_t lastPotUs = 0;
-
-EncoderHW baseEnc;                                        // BEI MX212 on the base motor's rear shaft
-const EncoderCal baseEncoderCal = cfg::baseEncCal();
 
 Servo claw;
 int clawDeg = cfg::CLAW_START_DEG;
@@ -83,8 +79,6 @@ void sendStatus() {
   // cfg::BASE_STEPS_PER_MOTOR_REV is set.
   // aspd / acc: per-axis speed trim and accel scale (SH,EL,BASE,PITCH,ROLL), each 0..1.
   const float sh = shoulderPot.angleDeg(), el = elbowPot.angleDeg();
-  const int64_t encCounts = baseEnc.counts();
-  const float slipDeg = (float)(slipSteps(baseEncoderCal, encCounts, base.steps()) / base.config().stepsPerUnit);
   Serial.printf("STAT en=%d spd=%.2f pos=%.2f,%.2f,%.2f,%.2f,%.2f claw=%d lim=%d,%d,%d,%d,%d "
                 "pot=%.0f,%.0f ang=%.1f,%.1f,%.1f ok=%d,%d enc=%ld slip=%.3f "
                 "aspd=%.2f,%.2f,%.2f,%.2f,%.2f acc=%.2f,%.2f,%.2f,%.2f,%.2f\n",
@@ -94,7 +88,6 @@ void sendStatus() {
                 shoulder.limitState(), elbow.limitState(), base.limitState(), pitch.limitState(), roll.limitState(),
                 shoulderPot.raw(), elbowPot.raw(), sh, el, sh + el,
                 shoulderPot.ok(), elbowPot.ok(),
-                (long)encCounts, slipDeg,
                 axisSpeed[0], axisSpeed[1], axisSpeed[2], axisSpeed[3], axisSpeed[4],
                 axisAccel[0], axisAccel[1], axisAccel[2], axisAccel[3], axisAccel[4]);
 }
@@ -234,8 +227,6 @@ void setup() {
   for (auto &m : hw) {
     m.begin();
   }
-
-  baseEnc.begin(cfg::PIN_BASE_ENC_A, cfg::PIN_BASE_ENC_B, cfg::BASE_ENC_FILTER_CYCLES);
 
   claw.setPeriodHertz(50);
   claw.attach(cfg::PIN_CLAW, 500, 2400);
