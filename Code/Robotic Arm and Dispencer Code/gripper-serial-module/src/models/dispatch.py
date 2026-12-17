@@ -6,7 +6,11 @@ ARM        {"command": "enable", "value": true}      {"command": "stop"}
            {"command": "jog",  "axis": "SH", "value": 0.5}     (-1..1; 0 stops; keeps going until stopped
                                                                 or the client goes quiet for 1 s)
            {"command": "move", "axis": "EL", "value": 20}      (user units: mm for SH/EL, degrees otherwise)
-           {"command": "speed", "value": 0.5}   {"command": "claw", "deg": 90}
+           {"command": "speed", "value": 0.5}   (master scale for every axis; the D-pad moves this one)
+           {"command": "speed", "axis": "EL", "value": 0.4}   (that axis's own trim, 0..1; multiplies the master)
+           {"command": "accel", "axis": "EL", "value": 0.5}   (that axis's acceleration, 0.05..1 of its config.h accel;
+                                                                refused with "axis moving" while that axis is moving)
+           {"command": "claw", "deg": 90}
            {"command": "claw_step", "delta": -2}    (move the claw relative to where it is now)
            {"command": "home"}  {"command": "zero"}  {"command": "zero_reset"}
            POT SKELETON (joint = "SH" | "EL"; see potcal.py):
@@ -123,7 +127,13 @@ def _handle(link, role, cmd, num_valves, allow_raw, drinks, cal=None, sample_s=1
         axis, value = _axis(cmd), _float(cmd, "value")
         return _outcome(link.request(f"MOVE {axis} {value:.3f}"))
     if name == "speed":
-        return _outcome(link.request(f"SPEED {_float(cmd, 'value', 0, 1):.2f}"))
+        value = _float(cmd, "value", 0, 1)
+        if "axis" in cmd:                       # one motor's own trim
+            return _outcome(link.request(f"SPEED {_axis(cmd)} {value:.2f}"))
+        return _outcome(link.request(f"SPEED {value:.2f}"))
+    if name == "accel":
+        axis, value = _axis(cmd), _float(cmd, "value", 0.05, 1)
+        return _outcome(link.request(f"ACCEL {axis} {value:.2f}"))
     if name == "claw":
         return _claw(link, _float(cmd, "deg", 0, 180))
     if name == "claw_step":

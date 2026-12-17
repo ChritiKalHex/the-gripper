@@ -85,11 +85,35 @@ bool parseCommand(const char* line, Command& out) {
     return true;
   }
 
-  if (ieq(verb, "SPEED") || ieq(verb, "CLAW")) {
+  if (ieq(verb, "CLAW")) {
     float v;
-    if (a2 || !parseFloat(a1, v)) { out.err = "usage: SPEED <0..1> | CLAW <deg>"; return false; }
-    out.type = ieq(verb, "SPEED") ? Cmd::Speed : Cmd::Claw;
+    if (a2 || !parseFloat(a1, v)) { out.err = "usage: CLAW <deg>"; return false; }
+    out.type = Cmd::Claw;
     out.value = v;
+    return true;
+  }
+
+  if (ieq(verb, "SPEED")) {
+    float v;
+    if (!a2) {                                   // SPEED <0..1>: the master scale
+      if (!parseFloat(a1, v)) { out.err = "usage: SPEED <0..1> | SPEED <axis> <0..1>"; return false; }
+      out.type = Cmd::Speed;
+      out.value = v;
+      return true;
+    }
+    const int ax = axisFromToken(a1);            // SPEED <axis> <0..1>: that axis's own trim
+    if (ax < 0) { out.err = "bad axis (SH EL BASE PITCH ROLL)"; return false; }
+    if (!parseFloat(a2, v)) { out.err = "bad number"; return false; }
+    out.type = Cmd::AxisSpeed; out.axis = ax; out.value = v;
+    return true;
+  }
+
+  if (ieq(verb, "ACCEL")) {
+    float v;
+    const int ax = axisFromToken(a1);
+    if (ax < 0) { out.err = "bad axis (SH EL BASE PITCH ROLL)"; return false; }
+    if (!parseFloat(a2, v)) { out.err = "usage: ACCEL <axis> <0.05..1>"; return false; }
+    out.type = Cmd::Accel; out.axis = ax; out.value = v;
     return true;
   }
 

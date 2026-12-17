@@ -2,7 +2,7 @@ import { connect, hostedLogin, mockRobot, Refused, type Login, type Robot, type 
 
 const MAX_POUR_S = 10;
 const PRESET_KEY = 'gripper-presets';
-const AXES = ['SH', 'EL', 'BASE', 'PITCH', 'ROLL']; // same order as stat.pos
+const AXES = ['SH', 'EL', 'BASE', 'PITCH', 'ROLL']; // same order as stat.pos, stat.aspd and stat.acc
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const log = (msg: string) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${msg}\n` + $('log').textContent; };
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -13,6 +13,7 @@ const fresh: Record<string, boolean> = { 'arm-esp': false, 'dispenser-esp': fals
 let pour: { drink: string; timer: number; stuck: boolean } | null = null;
 let stops = 0;            // bumped by STOP, so a preset in progress knows to give up
 let clawDragging = false; // don't yank the slider out from under a finger
+let tuneSupported = false; // does the arm firmware report per-motor speed / accel? (old firmware does not)
 
 // The one jog being held right now (one axis at a time).
 let held: { axis: string; timer: number } | null = null;
@@ -51,14 +52,73 @@ function buildJogs() {
       b.onpointerup = b.onpointercancel = b.onlostpointercapture = releaseJog;
       b.oncontextmenu = e => e.preventDefault(); // long-press on a phone
     });
-    $('jogs').append(row);
+    $('jogs').append(row, buildTune(axis));
   }
+}
+
+// ---- per-motor tuning ----------------------------------------------------------
+// Speed: this motor's own trim, on top of the master Speed slider (real speed = master x trim).
+// Accel: how hard this motor ramps up and brakes, as a fraction of its config.h value. The firmware refuses
+// an accel change while that motor is moving (braking distance, and so the soft-limit stop, depend on it).
+// The firmware is the source of truth: sliders follow its telemetry unless you are dragging one.
+type Tune = { input: HTMLInputElement; val: HTMLElement };
+const tune: Record<'speed' | 'accel', Record<string, Tune>> = { speed: {}, accel: {} };
+
+function buildTune(axis: string) {
+  const box = document.createElement('div');
+  box.className = 'row tune';
+  for (const [kind, label, min] of [['speed', 'Speed', 0], ['accel', 'Accel', 5]] as const) {
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.className = 'tune-in';
+    input.min = String(min);
+    input.max = '100';
+    input.value = '100';
+    input.disabled = true;
+    const val = document.createElement('span');
+    val.textContent = '100%';
+    let release = 0, pending = false;
+    // Hands the slider back to telemetry shortly after the finger lifts (and after any command has finished).
+    const settle = () => { clearTimeout(release); release = window.setTimeout(() => { if (!pending) delete input.dataset.busy; }, 600); };
+    input.oninput = () => { clearTimeout(release); input.dataset.busy = '1'; val.textContent = input.value + '%'; };
+    input.onpointerup = input.onblur = settle; // a drag that ends where it began fires no change event
+    input.onchange = async () => { // on release only, like the master Speed slider
+      pending = true;
+      await run('arm-esp', { command: kind, axis, value: Number(input.value) / 100 });
+      pending = false;
+      settle(); // accepted or refused, the next telemetry line decides what the slider shows
+    };
+    const wrap = document.createElement('label');
+    wrap.append(`${label} `, input);
+    box.append(wrap, val);
+    tune[kind][axis] = { input, val };
+  }
+  return box;
+}
+
+function syncTune(kind: 'speed' | 'accel', values: number[]) {
+  AXES.forEach((axis, i) => {
+    const t = tune[kind][axis];
+    if (!t || t.input.dataset.busy || typeof values[i] !== 'number') return;
+    const pct = Math.round(values[i] * 100);
+    t.input.value = String(pct);
+    t.val.textContent = pct + '%';
+  });
+}
+
+async function resetTune() {
+  let refused = 0;
+  for (const axis of AXES) {
+    if (!(await run('arm-esp', { command: 'speed', axis, value: 1 }))) refused++;
+    if (!(await run('arm-esp', { command: 'accel', axis, value: 1 }))) refused++;
+  }
+  log(refused ? `reset to 100%: ${refused} refused (a motor still moving?)` : 'every motor reset to 100% speed and accel');
 }
 
 /** Send a command and report failures instead of swallowing them. */
 async function run(target: Target, command: Record<string, any>) {
   try { await robot.send(target, command); return true; }
-  catch (e) { log(`FAILED ${target} ${command.command}: ${(e as Error).message}`); return false; }
+  catch (e) { log(`FAILED ${target} ${command.command}${command.axis ? ' ' + command.axis : ''}: ${(e as Error).message}`); return false; }
 }
 
 /** Two clicks within 3 s. Not window.confirm(): that freezes the page, including the timer that closes a valve. */
@@ -169,6 +229,11 @@ function refreshButtons() {
   const arm = linkUp && fresh['arm-esp'], disp = linkUp && fresh['dispenser-esp'];
   if (!arm) releaseJog();
   document.querySelectorAll<HTMLButtonElement>('.jog, .armctl').forEach(b => (b.disabled = !arm));
+  // Per-motor sliders also need firmware that knows them; this runs after .armctl so the reset button follows the same rule.
+  document.querySelectorAll<HTMLInputElement | HTMLButtonElement>('.tune-in').forEach(el => (el.disabled = !(arm && tuneSupported)));
+  $('tunenote').textContent = arm && !tuneSupported
+    ? 'This arm firmware does not report per-motor speed or accel yet. Reflash the arm ESP to use these sliders.'
+    : 'Real speed = master Speed x the motor\'s Speed (x Jog power, for the − and + buttons only). Presets and the Xbox controller follow the same Speed and Accel. Accel cannot change while that motor is moving. Wrist pitch and roll are mixed into the two wrist motors, so tune them as a pair.';
   for (const id of ['enable', 'disable', 'speed', 'resume', 'claw']) $<HTMLInputElement>(id).disabled = !arm;
   document.querySelectorAll<HTMLButtonElement>('.drink').forEach(b => (b.disabled = !disp || !!pour));
   $('link').textContent = linkUp ? 'connected' : 'DISCONNECTED';
@@ -185,6 +250,14 @@ async function poll(target: 'arm-esp' | 'dispenser-esp') {
       const flag = (i: number) => (s.stat.ok?.[i] ? 'ok' : 'BAD POT');
       const deg = (i: number) => s.stat.ang?.[i]?.toFixed(1) ?? '?';
       text += `\ndrivers: ${s.stat.en ? 'ENABLED' : 'disabled'}   speed: ${s.stat.spd}\nshoulder: ${deg(0)}° [${flag(0)}]\nelbow:    ${deg(1)}° [${flag(1)}]\nforearm:  ${deg(2)}°`;
+      // Per-motor speed / accel (SH EL BASE PITCH ROLL), as the firmware accepted them.
+      tuneSupported = Array.isArray(s.stat.aspd) && Array.isArray(s.stat.acc);
+      if (tuneSupported) {
+        const pct = (a: number[]) => a.map(v => Math.round(v * 100)).join(' ');
+        text += `\nmotor speed %: ${pct(s.stat.aspd)}   accel %: ${pct(s.stat.acc)}   (SH EL BASE PITCH ROLL)`;
+        syncTune('speed', s.stat.aspd);
+        syncTune('accel', s.stat.acc);
+      }
       // Follow claw moves made from the Xbox D-pad.
       if (!clawDragging && s.stat.claw != null) {
         $<HTMLInputElement>('claw').value = String(s.stat.claw);
@@ -259,6 +332,7 @@ function wire() {
   const speed = $<HTMLInputElement>('speed');
   speed.oninput = () => ($('speedval').textContent = speed.value + '%');
   speed.onchange = () => run('arm-esp', { command: 'speed', value: Number(speed.value) / 100 }); // on release only
+  armed($<HTMLButtonElement>('tunereset'), resetTune);
   document.querySelectorAll<HTMLButtonElement>('.drink').forEach(b => (b.onclick = () => startPour(b.dataset.drink!)));
 
   armed($<HTMLButtonElement>('home'), () => run('arm-esp', { command: 'home' }));

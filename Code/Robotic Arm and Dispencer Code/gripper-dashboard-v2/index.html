@@ -12,6 +12,8 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
   pre { background: #8882; padding: 10px; border-radius: 8px; overflow-x: auto; }
   .jog { min-width: 72px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tune { margin: -6px 0 18px; gap: 6px 14px; } /* sits right under its motor's jog row */
+  .tune input[type=range] { width: 7.5em; vertical-align: middle; }
   .good { color: #4caf50; } .bad, #pouring { color: #ff5252; font-weight: 700; }
   .armed { background: #ffb300; color: #000; }
 </style>
@@ -29,7 +31,7 @@
     <button id="enable" disabled>Enable</button><button id="disable" disabled>Disable</button>
     <button id="resume" disabled>Resume gamepads</button>
   </div>
-  <div class="row"><label>Speed <input id="speed" type="range" min="0" max="100" value="30" disabled /></label><span id="speedval">30%</span></div>
+  <div class="row"><label>Speed, all motors <input id="speed" type="range" min="0" max="100" value="30" disabled /></label><span id="speedval">30%</span></div>
   <div class="row">
     <button class="drink" data-drink="tea" disabled>Tea</button>
     <button class="drink" data-drink="juice" disabled>Juice</button>
@@ -37,9 +39,11 @@
     <label>seconds <input id="secs" type="number" min="0.5" max="10" step="0.5" value="2" style="width:5em" /></label>
   </div>
   <p id="pouring"></p>
-  <h3>Jog (hold to move)</h3>
+  <h3>Motors: jog (hold to move), speed, accel</h3>
   <div class="row"><label>Jog power <input id="power" type="range" min="5" max="100" value="20" /></label><span id="powerval">20%</span></div>
   <div id="jogs"></div>
+  <div class="row"><button id="tunereset" class="armctl tune-in" disabled>Reset all motors to 100%</button></div>
+  <p><small id="tunenote"></small></p>
   <div class="row"><label>Claw <input id="claw" type="range" min="0" max="180" value="90" disabled /></label><span id="clawval">90°</span></div>
 
   <h3>Wrist home and zero</h3>

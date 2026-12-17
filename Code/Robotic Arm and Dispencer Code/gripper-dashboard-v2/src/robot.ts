@@ -58,11 +58,13 @@ export function mockRobot(): Robot {
   let en = false, spd = 0.5, claw = 90;
   const valves = [0, 0, 0], drinks = ['tea', 'juice', 'water'];
   const pos = [0, 0, 0, 0, 0], axes = ['SH', 'EL', 'BASE', 'PITCH', 'ROLL'];
+  const aspd = [1, 1, 1, 1, 1], acc = [1, 1, 1, 1, 1]; // per-motor speed trim and accel scale, like the firmware's aspd= / acc=
   return {
     async send(target, c) {
       console.log('mock', target, JSON.stringify(c));
       if (c.command === 'enable') en = c.value;
-      if (c.command === 'speed') spd = c.value;
+      if (c.command === 'speed') { if (c.axis) aspd[axes.indexOf(c.axis)] = c.value; else spd = c.value; }
+      if (c.command === 'accel') acc[axes.indexOf(c.axis)] = Math.max(0.05, c.value);
       if (c.command === 'claw') claw = c.deg;
       if (c.command === 'move') pos[axes.indexOf(c.axis)] = c.value;
       if (c.command === 'valve') valves[drinks.indexOf(c.drink)] = c.open ? 1 : 0;
@@ -70,7 +72,7 @@ export function mockRobot(): Robot {
       if (c.command === 'status') {
         const arm = target === 'arm-esp';
         return { ok: true, status: { connected: true, port: arm ? '/dev/fake0' : '/dev/fake1', last_error: null, stat_age_s: 0.05, drinks,
-          stat: arm ? { en: en ? 1 : 0, spd, claw, pos: [...pos], ang: [31.2, 74.8, 43.6], ok: [1, 0] } : { valves: [...valves] } } };
+          stat: arm ? { en: en ? 1 : 0, spd, claw, pos: [...pos], ang: [31.2, 74.8, 43.6], ok: [1, 0], aspd: [...aspd], acc: [...acc] } : { valves: [...valves] } } };
       }
       return { ok: true };
     },
