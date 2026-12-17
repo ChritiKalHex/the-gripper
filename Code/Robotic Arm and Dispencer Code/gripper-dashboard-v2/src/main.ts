@@ -224,6 +224,108 @@ function capture() {
 }
 const sync = (dry: boolean) => pot({ command: 'pot_sync', joint: joint(), dry_run: dry, force: $<HTMLInputElement>('potforce').checked });
 
+// ---- AprilTag camera ---------------------------------------------------------
+let visionReady = false; // camera up, everything measured, a tag in view
+let planning = false;
+let plan: { id: number; timer: number } | null = null;
+let planTicket = 0;      // bumped whenever a plan is dropped, so a late reply can't bring one back
+
+function dropPlan(why = '') {
+  planTicket++;
+  if (plan) clearTimeout(plan.timer);
+  plan = null;
+  $('go').hidden = true;
+  $('plantext').textContent = why;
+}
+
+function refreshVision() {
+  const arm = linkUp && fresh['arm-esp'];
+  if (!arm && plan) dropPlan('Plan dropped: lost contact with the arm.');
+  $<HTMLButtonElement>('plan').disabled = !arm || !visionReady || planning;
+}
+
+async function pollVision() {
+  let wait = 300;
+  try {
+    const { status: s } = await robot.send('vision', { command: 'status' });
+    const missing = Object.entries(s.missing as Record<string, string>);
+    const mm = ([right, down, forward]: number[]) => `right ${right.toFixed(0)}, down ${down.toFixed(0)}, forward ${forward.toFixed(0)} mm`;
+    let text = s.camera_ok ? 'camera: up' : `camera: DOWN (${s.camera_error})`;
+    for (const t of s.tags) text += `\ntag ${t.id} from ${t.claw ? 'claw' : 'camera'}: ${mm(t.claw ?? t.camera)}`;
+    if (s.camera_ok && !s.tags.length) text += '\nno tag in view';
+    if (missing.length) text += `\n\nmoving is locked until these are in the Viam config:\n${missing.map(([k, v]) => `  ${k}: ${v}`).join('\n')}`;
+    $('vision').textContent = text;
+    // Rebuild the list only when it changes, so it doesn't close while someone is choosing.
+    const select = $<HTMLSelectElement>('tag');
+    const ids: string[] = s.tags.map((t: any) => String(t.id));
+    if (ids.join() !== [...select.options].map(o => o.value).join()) {
+      const chosen = select.value;
+      select.replaceChildren(...ids.map(i => new Option(i, i)));
+      if (ids.includes(chosen)) select.value = chosen;
+    }
+    visionReady = s.camera_ok && !missing.length && ids.length > 0;
+  } catch (e) {
+    visionReady = false;
+    wait = 3000; // probably not in the machine config: don't hammer it
+    $('vision').textContent = `no vision: ${(e as Error).message}`;
+  }
+  refreshVision();
+  setTimeout(pollVision, wait);
+}
+
+async function pollFrame() {
+  const img = $<HTMLImageElement>('frame');
+  if (!$<HTMLInputElement>('video').checked || document.hidden) img.hidden = true;
+  else {
+    try {
+      const { jpeg } = await robot.send('vision', { command: 'frame' });
+      img.src = `data:image/jpeg;base64,${jpeg}`;
+      img.hidden = false;
+    } catch { img.hidden = true; } // pollVision shows the reason
+  }
+  setTimeout(pollFrame, 250);
+}
+
+async function makePlan() {
+  releaseJog();
+  dropPlan('Planning, keep the arm still…');
+  const ticket = planTicket;
+  planning = true;
+  refreshVision();
+  try {
+    // It watches the tag for about a second, so give it longer than a normal command.
+    const r = await robot.send('vision', { command: 'plan', tag: Number($<HTMLSelectElement>('tag').value) }, 5000);
+    if (ticket !== planTicket) return; // STOP landed while planning
+    const names: Record<string, string> = { SH: 'shoulder', EL: 'elbow', BASE: 'base', PITCH: 'wrist pitch' };
+    const steps = Object.keys(names).map(a => `${names[a]}: ${r.now[a].toFixed(1)} → ${r.move[a].toFixed(1)} ${a === 'SH' || a === 'EL' ? 'mm' : '°'}`);
+    $('plantext').textContent = `Move to tag ${r.tag}:\n${steps.join('\n')}\nAll joints move at once and don't avoid obstacles. Check the path is clear.`;
+    plan = { id: r.plan_id, timer: window.setTimeout(() => dropPlan('Plan expired, make a new one.'), r.ttl_s * 1000) };
+    $('go').hidden = false;
+  } catch (e) {
+    if (ticket === planTicket) dropPlan(`Can't plan: ${(e as Error).message}`);
+  } finally {
+    planning = false;
+    refreshVision();
+  }
+}
+
+async function goPlan() {
+  if (!plan) return;
+  const { id } = plan;
+  releaseJog();
+  dropPlan('Starting move…');
+  const ticket = planTicket;
+  let result = 'Moving. Press STOP to halt.';
+  try {
+    await robot.send('vision', { command: 'go', plan_id: id });
+    log('moving to tag');
+  } catch (e) {
+    result = `Move failed: ${(e as Error).message}`;
+    log(result);
+  }
+  if (ticket === planTicket) $('plantext').textContent = result;
+}
+
 // Controls are only live when their ESP's data is fresh. STOP is never disabled.
 function refreshButtons() {
   const arm = linkUp && fresh['arm-esp'], disp = linkUp && fresh['dispenser-esp'];
@@ -238,6 +340,7 @@ function refreshButtons() {
   document.querySelectorAll<HTMLButtonElement>('.drink').forEach(b => (b.disabled = !disp || !!pour));
   $('link').textContent = linkUp ? 'connected' : 'DISCONNECTED';
   $('link').className = linkUp ? 'good' : 'bad';
+  refreshVision();
 }
 
 async function poll(target: 'arm-esp' | 'dispenser-esp') {
@@ -281,6 +384,8 @@ async function stopAll() {
   stops++;
   log('STOP');
   releaseJog();
+  dropPlan();
+  robot.send('vision', { command: 'clear' }).catch(() => {}); // vision may not be configured
   // In parallel: one slow or broken device must not delay the others.
   // teleop pause also makes it ignore the gamepads, so a held trigger can't restart motion.
   await Promise.all([run('teleop', { command: 'pause', value: true }), run('arm-esp', { command: 'stop' }), endPour('STOP')]);
@@ -339,6 +444,8 @@ function wire() {
   $('zero').onclick = () => run('arm-esp', { command: 'zero' });
   $('zeroreset').onclick = () => run('arm-esp', { command: 'zero_reset' });
   $('presetsave').onclick = savePreset;
+  $('plan').onclick = makePlan;
+  $('go').onclick = goPlan;
   $('potcapture').onclick = capture;
   $('potstatus').onclick = () => pot({ command: 'pot_status' });
   $('potpreview').onclick = () => sync(true);
@@ -366,6 +473,8 @@ async function start(login: Login | null) {
   });
   poll('arm-esp');
   poll('dispenser-esp');
+  pollVision();
+  pollFrame();
 }
 
 if (new URLSearchParams(location.search).has('mock')) start(null);

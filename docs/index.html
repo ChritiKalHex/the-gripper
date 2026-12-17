@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Gripper</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --ink: #13213a;
+    --body: #3b4658;
+    --muted: #7a8598;
+    --line: #dde2ea;
+    --accent: #2a9d8f;      /* teal */
+    --accent-soft: #e3f3f1;
+    --accent2: #e76f51;     /* coral */
+    --dark: #13213a;
+    --head: "Space Grotesk", system-ui, sans-serif;
+    --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- Placeholders (remove once real content is in) ---------- */
+  .ph-img { background: linear-gradient(135deg, #e4e9f0, #d6dde8); border-radius: 14px; width: 100%; position: relative; }
+  .ph-img::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; border: 2px dashed #b4bfcf; }
+  .ph-text { color: #a6b0bf; }
+
+  /* ---------- Nav (dark bar, pill links) ---------- */
+  header { position: sticky; top: 0; z-index: 10; background: var(--dark); }
+  .nav { max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: var(--head); font-weight: 700; font-size: 18px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .brand .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); transform: rotate(45deg); }
+  .nav ul { list-style: none; display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav ul a { font-size: 14px; color: #c6cfdc; padding: 7px 14px; border-radius: 999px; transition: background .2s, color .2s; }
+  .nav ul a:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .nav ul a.active { background: var(--accent); color: #fff; }
+
+  /* ---------- Layout ---------- */
+  .page { display: none; padding: 64px 24px 110px; }
+  .page.active { display: block; animation: rise .5s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Left-aligned page header with a big number */
+  .page-head { display: flex; align-items: flex-end; gap: 22px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 48px; }
+  .page-head .idx { font-family: var(--head); font-size: 64px; font-weight: 700; line-height: .85; color: var(--accent); }
+  .page-head h1 { font-family: var(--head); font-size: 38px; line-height: 1.1; }
+  .page-head .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  h2 { font-family: var(--head); font-size: 26px; margin-bottom: 12px; }
+  h3 { font-family: var(--head); font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  p { color: var(--body); margin-bottom: 12px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; }
+
+  .card { background: var(--card); border-radius: 16px; padding: 26px; box-shadow: 0 1px 2px rgba(19,33,58,.05), 0 6px 20px rgba(19,33,58,.05); }
+
+  /* ---------- Home: split hero + bento gallery ---------- */
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; margin-bottom: 70px; }
+  .hero h1 { font-family: var(--head); font-size: 54px; line-height: 1.05; margin-bottom: 18px; }
+  .hero .ph-img { aspect-ratio: 4 / 3; }
+  .btn { display: inline-block; margin-top: 12px; padding: 11px 22px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); margin-left: 8px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 70px; }
+  .stat { border-left: 4px solid var(--accent2); }
+  .stat .big { font-family: var(--head); font-size: 32px; font-weight: 700; }
+
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; gap: 14px; }
+  .bento .ph-img { height: 100%; }
+  .bento .tall { grid-row: span 2; }
+  .bento .wide { grid-column: span 2; }
+
+  /* ---------- Team: horizontal cards, 2 per row ---------- */
+  .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .member { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: start; }
+  .member .ph-img { aspect-ratio: 1; border-radius: 14px; }
+  .member .photo { aspect-ratio: 1; height: auto; }
+  .member .role { font-size: 13px; color: var(--accent); font-weight: 500; margin-bottom: 10px; }
+  .member .reflection { font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  @media (min-width: 821px) {
+  .team-grid .member:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+}
+
+  /* ---------- Design: sticky sidebar + content ---------- */
+  .design-layout { display: grid; grid-template-columns: 220px 1fr; gap: 44px; align-items: start; }
+  .sidebar { position: sticky; top: 90px; }
+  .sidebar .label { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 10px; }
+  .sidebar a { display: block; font-size: 14px; padding: 7px 12px; border-left: 2px solid var(--line); color: var(--body); }
+  .sidebar a:hover { border-color: var(--accent); color: var(--accent); }
+  .design-section { margin-bottom: 56px; scroll-margin-top: 90px; }
+  .diagram { aspect-ratio: 16 / 10; }
+  .figure { padding: 14px; margin-bottom: 28px; }
+  .figure img { margin: 0 auto; max-height: 720px; }
+  .cad { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: center; margin-top: 18px; background: #fff; }
+  .cad.three { grid-template-columns: repeat(3, 1fr); }
+  .cad img { margin: 0 auto; }
+  .proto-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
+  .proto .ph-img { aspect-ratio: 4 / 3; margin-bottom: 14px; }
+
+  /* ---------- Process: horizontal stepper ---------- */
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; padding-top: 36px; }
+  .stepper::before { content: ""; position: absolute; top: 14px; left: 16px; right: 16px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; }
+  .step { position: relative; }
+  .step .badge { position: absolute; top: -38px; left: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); font-family: var(--head); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .step .ph-img { aspect-ratio: 16 / 10; margin-bottom: 16px; }
+  .more { font-size: 14px; font-weight: 500; color: var(--accent2); }
+  .more::after { content: " ↗"; }
+  .timeline { position: relative; display: grid; gap: 24px; padding-left: 56px; }
+  .timeline::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 15px; width: 3px; background: linear-gradient(var(--accent), var(--accent2)); border-radius: 2px; }
+  .tl-item { position: relative; }
+  .tl-item .badge { position: absolute; top: 22px; left: -56px; width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); font-family: var(--head); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .tl-item .tag { display: table; }
+  .tl-media { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 16px 0; }
+  .tl-media.one { grid-template-columns: 1fr; max-width: 560px; }
+  .tl-media .ph-img { aspect-ratio: 16 / 10; }
+  .tl-media { align-items: center; }
+  .tl-media img, .tl-media video { width: 100%; border-radius: 14px; display: block; }
+  .tl-media .slide { border: 1px solid var(--line); }
+  .tl-media.three { grid-template-columns: repeat(3, 1fr); }
+  .tl-media.three img, .tl-media.three video { aspect-ratio: 3 / 4; object-fit: cover; }
+  .photo { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+  .photo-grid .photo { aspect-ratio: 1; }
+  @media (max-width: 820px) { .timeline { padding-left: 44px; } .tl-item .badge { left: -44px; } .tl-media, .tl-media.three { grid-template-columns: 1fr; } }
+
+  /* ---------- Budget ---------- */
+  .budget-layout { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: var(--ink); color: #fff; font-family: var(--head); font-weight: 500; font-size: 13px; text-align: left; padding: 12px 14px; }
+  th:first-child { border-radius: 10px 0 0 0; } th:last-child { border-radius: 0 10px 0 0; }
+  td { padding: 12px 14px; height: 46px; border-bottom: 1px solid var(--line); }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  .total-card { background: var(--accent); color: #fff; }
+  .total-card p, .total-card .ph-text { color: rgba(255,255,255,.75); }
+  .total-card .big { font-family: var(--head); font-size: 40px; font-weight: 700; }
+
+  /* ---------- Learnings: numbered 2-col cards ---------- */
+  .learn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 26px; }
+  .learn { position: relative; padding-top: 52px; }
+  .learn .n { position: absolute; top: 20px; left: 26px; font-family: var(--head); font-weight: 700; color: var(--accent2); font-size: 15px; }
+
+  /* ---------- Docs ---------- */
+  .doc-list { display: grid; gap: 12px; margin-bottom: 50px; }
+  .doc-row { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; }
+  .doc-row .arrow { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+  .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .photo-grid .ph-img { aspect-ratio: 1; }
+
+  /* ---------- Footer ---------- */
+  footer { background: var(--dark); color: #c6cfdc; padding: 44px 24px 22px; border-top: 5px solid var(--accent); }
+  .foot { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; }
+  .foot h4 { font-family: var(--head); color: #fff; font-size: 20px; margin-bottom: 6px; }
+  .foot .label { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #7f8ba0; margin-bottom: 8px; }
+  .foot a { display: block; font-size: 14px; margin-bottom: 4px; }
+  .foot a:hover { color: var(--accent); }
+  .foot .ph-text { color: #6f7b90; }
+  .copy { max-width: 1120px; margin: 34px auto 0; padding-top: 18px; border-top: 1px solid #26355a; font-size: 12px; color: #6f7b90; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 820px) {
+    .nav { flex-direction: column; gap: 10px; }
+    .nav ul { justify-content: center; }
+    .hero, .team-grid, .design-layout, .proto-grid, .stepper, .budget-layout, .learn-grid, .stats, .foot { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .stepper::before { display: none; }
+    .step .badge { position: static; margin-bottom: 12px; }
+    .hero h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="#home" class="brand"><span class="dot"></span><span>The Gripper</span></a>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#design">Design</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#budget">Budget</a></li>
+      <li><a href="#learnings">Learnings</a></li>
+      <li><a href="#docs">Docs</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ===================== HOME ===================== -->
+  <section class="page" id="home">
+    <div class="container">
+      <div class="hero">
+        <div>
+          <span class="tag ph-text"></span>
+          <h1 class="ph-text">The Gripper</h1>
+          <p class="ph-text">The Gripper is a 6-degree-of-freedom robot arm that mixes 
+            drinks by carrying a cup between dispensers. Linear actuators drive the shoulder and elbow, 
+            a differential drive gives the wrist both yaw movement and rotation, and a rack-and-pinion 
+            claw grips the cup. It's controlled with an Xbox controller and a dashboard, with an e-stop and pause for safety.</p>
+          <a href="#design" class="btn">The Design</a><a href="#team" class="btn ghost">The Team</a>
+        </div>
+        <div class="ph-img"></div>
+      </div>
+
+    <div class="stats">
+      <div class="card stat"><div class="big">6</div><p>Motors moving the base, shoulder, elbow, wrist, and claw</p></div>
+      <div class="card stat"><div class="big">3</div><p>Onboard computers running the arm and dispensers</p></div>
+      <div class="card stat"><div class="big">PLACEHOLDER</div><p>Spent on parts, plus PLACEHOLDER in borrowed hardware</p></div>
+    </div>
+
+      <h2 class="ph-text">Gallery</h2>
+      <div class="bento">
+        <img class="photo tall wide" src="images/prototype-demo.jpg" alt="Two team members with the working prototype arm">
+        <img class="photo" src="images/sketch-linear-actuators.jpg" alt="Early sketch of the arm">
+        <img class="photo tall" src="images/prototype-shoulder.jpg" alt="Prototype arm raised at the shoulder">
+        <img class="photo" style="object-fit:contain;background:#fff" src="images/early-arm-cad.jpg" alt="Early CAD model of the arm">
+        <div class="ph-img wide"></div>
+        <div class="ph-img"></div>
+        <div class="ph-img"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TEAM ===================== -->
+  <section class="page" id="team">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">01</div>
+        <div><h1>Team</h1><div class="sub ph-text">Subtitle</div></div>
+      </div>
+
+      <div class="team-grid">
+        <div class="card member">
+          <img class="photo" src="images/ellie.jpeg" alt="Ellie Mullen headshot">
+          <div>
+            <h3>Ellie Mullen</h3>
+            <div class="role">Mechanical</div>
+            <p class="reflection">I worked on the general mechanical design of the structural arm (boom, rotating base, and elbow) and designed the claw. I learned about CAD, gearing, shaft drive design, torque calculations, methods of actuation, and methods of fabrication. A challenge I definitely faced was time– we came up pretty hard against the deadline, especially in terms of fabrication and assembly. If I could do this project again, I would have a much shorter prototyping window and focus on usable CAD for simulation above all else, as well as early part ordering. Our prototyping window was slightly too wide which influenced our timeline even with significant worktime contributed.</p>
+          </div>
+        </div>
+        <div class="card member">
+          <img class="photo" src="images/smaran.jpeg" alt="Smaran headshot">
+          <div>
+            <h3>Venkata Sai Smaran Vallabhaneni</h3>
+            <div class="role">Software</div>
+            <p class="reflection ph-text">Reflection text.</p>
+          </div>
+        </div>
+        <div class="card member">
+          <img class="photo" src ="images/christ-ismael.jpg" alt="Christ-Ismael Kone headshot">
+          <div>
+            <h3 class="ph-text">Christ-Ismael Kone</h3>
+            <div class="role ph-text">Software/Electrical</div>
+            <p class="reflection ">I worked on the software that controls the arm’s motors and sensors, the drink machine’s firmware, the controller mapping, and the teleop dashboard. On the physical side of things, I also worked on the electrical wiring and set up the control box, and I lathed metal components used in fabrication. I learned about current draw, writing firmware in C++, proper version control etiquette, working with the VIAM infrastructure, and how to properly operate a manual lathe. One of the challenges I faced was that I wasn’t nearly as communicative or proactive as I had ought to have been. There were instances where I didn’t speak up when I was unsure or confused about a part of the project because it made me feel inadequate. That’s something that I’ll keep in mind for future projects, and, from now on, I’ll try to not let my own insecurities get in the way of my work./p>
+          </div>
+        </div>
+        <div class="card member">
+          <img class="photo" src="images/ophelia.jpeg">
+          <div>
+            <h3 class="name">Ophelia Lonzo</h3>
+            <div class="role">Software</div>
+            <p class="reflection ph-text">Reflection text.</p>
+          </div>
+        </div>
+        <div class="card member">
+          <div class="ph-img"></div>
+          <div>
+            <h3 class="name">Alex Pace</h3>
+            <div class="role ph-text">Mechanical/Electrical</div>
+            <p class="reflection ph-text">Reflection text.</p>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DESIGN ===================== -->
+  <section class="page" id="design">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">02</div>
+        <div><h1>Design</h1><div class="sub">How The Gripper works and why we built it this way</div></div>
+      </div>
+
+      <div class="design-layout">
+        <aside class="sidebar">
+          <div class="label">On this page</div>
+          <a href="#design-1">System Design</a>
+          <a href="#design-2">Forearm</a>
+          <a href="#design-3">Shoulder</a>
+          <a href="#design-4">Rotating base</a>
+          <a href="#design-5">Claw</a>
+          <a href="#design-6">Key Design Decisions</a>
+        </aside>
+
+        <div>
+          <div class="design-section" id="design-1">
+            <h2>System Design</h2>
+            <h3>System architecture diagram</h3>
+            <p>The Gripper splits control across 3 boards. A Raspberry Pi 5 is the brain, taking input from the Xbox controller and the Viam dashboard, then sending commands over USB serial to 2 ESP32s. One ESP32 runs the arm and the other one runs the drink dispensers.</p>
+            <p>The arm ESP32 controls 5 stepper motors through motor drivers and a servo for the claw. 2 steppers power the linear actuators for the shoulder and elbow, one turns the base, and 2 drive the wrist through the differential drive. The dispenser ESP32 controls a relay module that opens and closes drink valves.</p>
+            <p>Power is split similarly to the control. The shoulder and elbow run on AC power. The Raspberry Pi, the smaller motor drivers and the servo run on DC power.</p>
+            <div class="card figure"><img src="images/system-architecture.png" alt="System architecture diagram showing power, controllers, drivers, motors and outputs"></div>
+            <h3>Wiring diagram</h3>
+            <!-- Replace the ph-img div with an <img> when the wiring diagram is ready -->
+            <div class="card figure"><div class="ph-img diagram"></div></div>
+            <h3>Mechanical diagram</h3>
+            <!-- Replace the ph-img div with an <img> when the wiring diagram is ready -->
+            <div class="card figure"><div class="ph-img diagram"></div></div>
+            <h3>Software diagram</h3>
+            <p>The Gripper’s software has three layers, user input, the Raspberry Pi, and the ESP32s. The Xbox controller and the Viam dashboard both connect through Viam, where the teleop control turns button presses and stick movements on the Xbox controller into commands for the arm and dispensers. The Raspberry Pi passes those commands to the ESP32s as short lines of text.</p>
+            <p>Each ESP32 runs its own distinct main.cpp. The arm code handles motor timing, acceleration, position limits, and the math that controls both wrist motors. The arm’s potentiometers report their positions back to the Pi 20 times a second, giving the dashboard the live position readings.</p>
+            <p>We designed the software to be able to stop when something goes wrong. The motors start disabled and joints stop moving if their commands cut out for a quarter of a second. If the dispenser hears nothing for a second, it closes every valve.</p>
+            <div class="card figure"><img src="images/software-diagram.png" alt="Software diagram linking the ESP32s, Raspberry Pi 5, Viam cloud, Xbox controller and dashboard"></div>
+          </div>
+
+          <div class="design-section" id="design-2">
+            <span class="tag">Mechanical design</span>
+            <h2>Forearm</h2>
+            <p>The forearm contains the wrist and drives it with a differential drive. 2 NEMA 17 stepper motors sit in the bottom of the forearm, near the elbow, running through a 2-stage HPR42 planetary gearbox for torque. Each gearbox then turns a pulley, and timing belts carry that motion up the length of the forearm to a bevel gear differential at the wrist. When both motors turn the same direction, the wrist pitches up and down. When the motors turn in opposite directions, the wrist rotates. Putting the motors at the bottom instead of at the wrist keeps weight away from the end of the arm, reducing load on the elbow and shoulder linear actuators. The design also includes belt tensioners on each belt so the belts don’t skip teeth. The structure of the forearm is 2 side plates held apart by support bars. The plates have lightening cutouts.</p>
+            <div class="card cad three">
+              <img src="images/forearm-1.png" alt="CAD model of the forearm with both side plates">
+              <img src="images/forearm-2.png" alt="CAD model of the forearm with a side plate hidden to show the belts and pulleys">
+              <img src="images/forearm-3.png" alt="Front view of the forearm showing motors, gearboxes and the bevel gear differential">
+            </div>
+          </div>
+          <div class="design-section" id="design-3">
+            <span class="tag">Mechanical design</span>
+            <h2>Shoulder</h2>
+            <p>The shoulder and elbow are driven by linear actuators instead of the conventional rotary motors. Each actuator is a stepper motor that turns a lead screw. For the shoulder, one end of the linear actuator is attached to the base, while the other end is attached to the shoulder through a threaded coupler. For the elbow, one end is attached to the shoulder, while the other end is attached to the forearm through a threaded coupler. A linear actuator gives a large mechanical advantage and holds its position when unpowered because a lead screw can’t be back driven. The triangular base plates hold the shoulder pivot and the bottom mount for the shoulder’s actuator. Every pivot runs on an 8 mm shaft supported by a flange bearing and a thrust bearing, and shaft collars hold the joint together side to side. This lets the joints rotate smoothly while the thrust bearing takes the sideways load from the arm’s weight.</p>
+            <div class="card cad ">
+              <img src="images/shoulder-1.png" alt="CAD model of the base plates, shoulder and linear actuators">
+              <img src="images/shoulder-2.png" alt="Shoulder with a side plate hidden to show the actuator connection">
+            </div>
+          </div>
+          <div class="design-section" id="design-4">
+            <span class="tag">Mechanical design</span>
+            <h2>Rotating base</h2>
+            <p>The rotating base turns the entire arm around its vertical axis. The base itself is about 17 inches across and has 2 main plates. It has one fixed bottom plate and a rotating top plate that the arm mounts to. A large internal gear sits between the 2 plates. A stepper motor mounted to the top plate drives a small pinion gear inside the ring. As the pinion turns, it moves around the large gear and brings the whole arm with it. The large gear gives a very large gear reduction so the motor can turn the arm slowly and precisely. The wide base spreads the arm’s weight and keeps it from tipping when it reaches out.</p>
+            <div class="card cad ">
+              <img src="images/rotating-base-1.png" alt="CAD model of the rotating base">
+              <img src="images/rotating-base-2.png" alt="Rotating base with the top plate hidden to show the internal gear and pinion">
+            </div>
+          </div>
+          <div class="design-section" id="design-5">
+            <span class="tag">Mechanical design</span>
+            <h2>Claw</h2>
+            <p>The claw is a parallel gripper driven by a single servo. The servo turns a central pinion gear between 2 racks, with one rack being attached to each jaw. When the pinion turns the racks slide in opposite directions so both jaws open and close together and stay centered on the object. The jaws have curved fingers shaped to wrap a cup, which helps to hold the cup securely without squeezing it very hard. The back of the claw has a round mounting plate that is attached to the wrist differential output. The whole claw is 3D printed to keep it cheap and light, as every bit of weight at the end of the arm adds lots of load to the joints behind it.</p>
+            <div class="card cad ">
+              <img src="images/claw-1.png" alt="CAD model of the claw and its round mounting plate">
+              <img src="images/claw-2.png" alt="Claw showing the pinion between two racks and the curved jaws">
+            </div>
+          </div>
+          <div class="design-section" id="design-6">
+            <span class="tag">Why we built it this way</span>
+            <h2>Key Design Decisions</h2>
+            <div class="proto-grid">
+              <div class="card">
+                <h3>Linear Actuators vs. DC Motors</h3>
+                <p>The shoulder and elbow carry the most load, since they lift the rest of the arm plus a full cup. 
+                  A DC motor at the joint would need a large gearbox and constant feedback to hold that weight, and would be very expensive to acquire.
+                  We chose stepper-driven linear actuators, which push on the arm away from the joint for more leverage 
+                  and let us command position in millimeters. The tradeoff is speed, which matters less when carrying an open drink.</p>
+              </div>
+              <div class="card">
+                <h3>Differential Drive</h3>
+                <p>Two stepper motors move the wrist through a set of bevel gears. When the side gears turn 
+                  the same way, the wrist pitches up and down. When they turn opposite ways, it rotates Both motors contribute to both motions, 
+                  and neither has to ride on the moving part of the wrist.</p>
+              </div>
+              <div class="card">
+                <h3>Wrist</h3>
+                <p>As the shoulder and elbow move, the cup tilts with them, so the wrist needs pitch to keep it level and rotate to line it up. 
+                  We 3D printed the gears. Our wrist is based on <a href="https://doi.org/10.5281/zenodo.23287814" style="text-decoration:underline;">3DPDiffWrist by tiago</a> (CC BY-SA 4.0).</p>
+              </div>
+              <div class="card">
+                <h3>Claw Shape and Design</h3>
+                <p>The claw uses a rack and pinion driven by a single servo, so both sides close together and the cup stays centered. 
+                  We shaped the jaws to be curved to better hold a cup without excessive force, after trying flat jaws and finding we need a lot of force to keep the cup from slipping.</p>
+              </div>
+              <div class="card">
+                <h3>Dashboard</h3>
+                <p>We built a web dashboard with Viam so the arm can be run from a browser. 
+                  It moves each joint, controls the claw, and shows live joint angles.</p>
+              </div>
+              <div class="card">
+                <h3>Controller</h3>
+                <p>We started with a motion-sensing glove and moved to an Xbox controller because the glove became too complicated and expensive. 
+                  The triggers drive the shoulder and elbow, the right stick turns the base, and the left stick moves the wrist. 
+                  Pressing B stops the arm and closes every valve, and the same thing happens if the controller disconnects.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCESS ===================== -->
+  <section class="page" id="process">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">03</div>
+        <div><h1>Process</h1><div class="sub">How a cotton candy arm became a drink maker</div></div>
+      </div>
+
+      <div class="timeline">
+        <div class="card tl-item">
+          <div class="badge">1</div>
+          <span class="tag">October 20-23</span>
+          <h3>Ideation</h3>
+          <!-- TODO: add the silly early ideas once the team remembers them -->
+          <p>We started the project with the initial idea of a large robot arm controlled using your hand. After discussion with the teaching team and evaluation of skills and the amount of time we had we decided to scale back the size of the arm to about 3 feet maximum.</p>
+          <div class="tl-media">
+            <img src="images/sketch-motors.jpg" alt="Notebook sketch of an arm with a motor at each joint, a turntable and a claw">
+            <div class="ph-img"></div><!-- Whiteboard photo -->
+          </div>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">2</div>
+          <span class="tag">October 27th - 30th</span>
+          <h3>Initial idea</h3>
+          <p>Our initial MVP goal was to have a robot arm that was capable of making cotton candy. This would be an arm with two linear actuators and a claw that could rotate 360 degrees, working with a premade cotton candy machine. Our stretch goal for after this was an arm with a fully integrated rotating base that is capable of making a cup of tea.</p>
+          <div class="tl-media">
+            <img class="slide" src="images/first-goals-slide.jpg" alt="Goals slide from our first presentation: cotton candy MVP and tea-making aspirational goal">
+            <img class="slide" src="images/first-architecture-slide.jpg" alt="MVP system architecture slide from our first presentation">
+            <img src="images/sketch-linear-actuators.jpg" alt="Notebook sketch of the arm with two linear actuators, a wrist motor and a claw">
+            <img class="slide" src="images/first-arm-cad.jpg" alt="First Onshape model of the arm">
+          </div>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">3</div>
+          <span class="tag">November 2-6</span>
+          <h3>Created initial prototype</h3>
+          <p>We created a fiber board and wood prototype of the shoulder and elbow, driven by linear actuators and controller with a simple script that moved the joints by the number of steps inputted. THis prototype was created to decide if we wer going to continue with the linear actuators.</p>
+          <div class="tl-media three">
+            <img src="images/prototype.jpg" alt="Fiberboard and wood prototype of the shoulder and elbow">
+            <video controls muted playsinline preload="none" poster="images/prototype-elbow.jpg" aria-label="Video of the prototype elbow moving"><source src="images/prototype-elbow.mp4" type="video/mp4"></video>
+            <video controls muted playsinline preload="none" poster="images/prototype-shoulder.jpg" aria-label="Video of the prototype shoulder lifting"><source src="images/prototype-shoulder.mp4" type="video/mp4"></video>
+          </div>
+          <p>This prototype showed us that a lot of the concerns we had about the linear actuator design we true. The arm moved very slowly and would skip steps if driven quickly.</p>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">4</div>
+          <span class="tag">November 9-18</span>
+          <h3>Initial changes from prototype</h3>
+          <p>After our concerns with the linear actuators turned out to be true, we considered belt driven elbow for range of motion. After doing research into the cost of this route, we decided to keep linear actuator design for budget and time. We decided to add a differential drive for the wrist to try to make up for some of the short comings of the linear actuator design, and it would add a lot of range of motion, and would be able to move fairly fast. We also decided to use an xbox controller for our teleop control, as it was a simple and familiar way to control it.</p>
+          <div class="tl-media one">
+            <div class="ph-img"></div><!-- Table: cost and estimated time of switching to DC -->
+          </div>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">5</div>
+          <span class="tag">November 19 - December 2</span>
+          <h3>Goal pivot</h3>
+          <p>After the changes in design, we relaized that our design at this point was much more tailored to our final design than our MVP, so much so that it would barely be able to complete our MVP task. After discussing this we decided to simply our timeline into one goal, making drinks. We decided on this task as our linear actuator design was much more suited to holding something heavy and moving it slowly, exactly what is necessary for moving a cup full of liquid. We decided to create a separate device that dispenses different liquids using solenoids. This made the task we were design around much more concrete and simple, and gave more justification for using linear actuators.</p>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">6</div>
+          <span class="tag">December 2-7</span>
+          <h3>Software Design Pivot</h3>
+          <p>Shortly after our pivot, we also added to our control system. We decided we had to many moving parts to only use a xbox controller to control the arm, so we created a dashboard that can control not only the movements of the arm, but also how fast it moves and the dispensing of the liquids.</p>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">7</div>
+          <span class="tag">November 30 - December 15</span>
+          <h3>Fabrication</h3>
+          <div class="tl-media one">
+            <div class="ph-img"></div>
+          </div>
+        </div>
+        <div class="card tl-item">
+          <div class="badge">8</div>
+          <h3>Final design</h3>
+          <div class="tl-media one">
+            <div class="ph-img"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BUDGET ===================== -->
+  <section class="page" id="budget">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">04</div>
+        <div><h1>Budget</h1><div class="sub ph-text">Subtitle</div></div>
+      </div>
+
+      <div class="budget-layout">
+        <div class="card" style="padding:0; overflow:hidden;">
+          <table>
+            <thead><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card total-card">
+          <p>Total spent</p>
+          <div class="big">$0</div>
+          <p class="ph-text">Budget note.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEARNINGS ===================== -->
+  <section class="page" id="learnings">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">05</div>
+        <div><h1>Learnings</h1><div class="sub">What building The Gripper taught us</div></div>
+      </div>
+
+      <p>Our final design looks much different from the one we started with. Most of what we learned came from moments where things didn’t work and we had to make a change.</p>
+
+      <div class="learn-grid">
+        <div class="card learn"><span class="n">01</span><h3>Prototype the hardest part first</h3><p>We had concerns about the linear actuator design from the start, so we started by prototyping that part. We built a very simple fiberboard version of the shoulder and elbow to test this design. It confirmed our concerns about speed and skipped steps. Finding this out early let us plan for these shortcomings of the finished product.</p></div>
+        <div class="card learn"><span class="n">02</span><h3>Pick a goal that fits the design</h3><p>We started out making cotton candy, but the more we designed, the more we moved away from this task. Switching to making drinks instead turned the design’s biggest flaw into a good fit, as a cup full of liquid needs to be moved slowly anyway. Having one goal also helped us to make design decisions more effectively.</p></div>
+        <div class="card learn"><span class="n">03</span><h3>Scope is important</h3><p>We started with the idea for a 5-foot hand-controlled arm, and ended up at a 3-foot arm controlled by an Xbox controller. Cutting stuff was hard but let us focus on other things that were more important. Budget and time were our two biggest factors in our design.</p></div>
+        <div class="card learn"><span class="n">04</span><h3>Plan for things to break</h3><p>A 3-foot moving arm can be very dangerous if something fails, so we built the software to stop everything if commands are cut out. We learned to think about what would happen if something failed because we were working on something so large.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DOCS ===================== -->
+  <section class="page" id="docs">
+    <div class="container">
+      <div class="page-head">
+        <div class="idx">06</div>
+        <div><h1>Docs</h1><div class="sub ph-text">Subtitle</div></div>
+      </div>
+
+      <div class="doc-list">
+        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
+        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
+        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
+      </div>
+
+      <h2 class="ph-text">Photos</h2>
+      <div class="photo-grid">
+        <img class="photo" src="images/sketch-wrist.jpg" alt="Sketch of the wrist assembly and arm">
+        <img class="photo" src="images/sketch-claw-mount.jpg" alt="Sketch of the claw mounting plates">
+        <img class="photo" src="images/early-claw-cad.jpg" alt="Early CAD model of the claw">
+        <img class="photo" src="images/prototype.jpg" alt="Prototype arm on the workbench">
+        <img class="photo" src="images/actuator-test.jpg" alt="Testing a linear actuator by moving a PVC pipe up and down"><div class="ph-img"></div><div class="ph-img"></div><div class="ph-img"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <h4 class="ph-text">The Gripper</h4>
+      <p class="ph-text">Tagline</p>
+    </div>
+    <div>
+      <div class="label">Pages</div>
+      <a href="#design">Design</a><a href="#process">Process</a><a href="#budget">Budget</a>
+    </div>
+    <div>
+      <div class="label">About</div>
+      <span class="ph-text">School<br>Course • Year</span>
+    </div>
+  </div>
+  <div class="copy ph-text">© Year Team Name</div>
+</footer>
+
+<script>
+  // Simple hash router: shows one page at a time (#home, #team, ...)
+  const pages = [...document.querySelectorAll('.page')].map(p => p.id);
+
+  function route() {
+    const hash = location.hash.slice(1) || 'home';
+    // Links inside a page (e.g. #design-2) open their parent page and scroll to that section
+    const target = document.getElementById(hash);
+    const page = pages.includes(hash) ? hash : (target && target.closest('.page') ? target.closest('.page').id : 'home');
+
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
+    document.querySelectorAll('.nav ul a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + page));
+
+    if (pages.includes(hash)) window.scrollTo(0, 0);
+    else if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>

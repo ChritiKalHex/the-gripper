@@ -25,6 +25,10 @@
     {
       "api": "rdk:component:generic",
       "model": "the-grippers:gripper-serial-module:teleop"
+    },
+    {
+      "api": "rdk:component:generic",
+      "model": "the-grippers:gripper-serial-module:apriltag-vision"
     }
   ]
 }

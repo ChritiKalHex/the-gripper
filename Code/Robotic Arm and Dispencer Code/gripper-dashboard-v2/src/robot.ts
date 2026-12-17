@@ -2,7 +2,7 @@
 import * as VIAM from '@viamrobotics/sdk';
 import { getCookie } from 'typescript-cookie';
 
-export type Target = 'arm-esp' | 'dispenser-esp' | 'teleop';
+export type Target = 'arm-esp' | 'dispenser-esp' | 'teleop' | 'vision';
 export type Reply = { ok: boolean; error?: string; [k: string]: any };
 export interface Robot {
   send(target: Target, command: Record<string, any>, timeoutMs?: number): Promise<Reply>;
@@ -38,6 +38,7 @@ export async function connect(login: Login): Promise<Robot> {
     'arm-esp': new VIAM.GenericComponentClient(machine, 'arm-esp'),
     'dispenser-esp': new VIAM.GenericComponentClient(machine, 'dispenser-esp'),
     teleop: new VIAM.GenericComponentClient(machine, 'teleop'),
+    vision: new VIAM.GenericComponentClient(machine, 'vision'),
   };
   return {
     async send(target, command, timeoutMs = 2000) {
@@ -53,6 +54,27 @@ export async function connect(login: Login): Promise<Robot> {
   };
 }
 
+/** `?mock` is fully set up, `?mock=new` still has measurements missing. */
+function mockVision(c: Record<string, any>): Reply {
+  const isNew = new URLSearchParams(location.search).get('mock') === 'new';
+  if (c.command === 'status') {
+    const tag = { id: 3, camera: [12.4, 31.0, 262.8] };
+    return { ok: true, status: { camera_ok: true, camera_error: '', tags: [isNew ? tag : { ...tag, claw: [7.4, -9.0, 172.8] }],
+      missing: isNew ? { tip: '[x, y] arm tip, reference pose' } : {} } };
+  }
+  if (c.command === 'frame') {
+    const cv = document.createElement('canvas');
+    cv.width = 640; cv.height = 360;
+    const g = cv.getContext('2d')!;
+    g.fillStyle = '#556'; g.fillRect(0, 0, 640, 360);
+    g.fillStyle = '#fff'; g.fillText(`mock camera ${new Date().toLocaleTimeString()}`, 20, 30);
+    return { ok: true, jpeg: cv.toDataURL('image/jpeg').split(',')[1] };
+  }
+  if (c.command === 'plan') return { ok: true, plan_id: 1, tag: c.tag ?? 3, ttl_s: 30,
+    now: { SH: 0, EL: 0, BASE: 0, PITCH: 0 }, move: { SH: 14.2, EL: -6.75, BASE: 1.9, PITCH: -4.1 } };
+  return { ok: true };
+}
+
 /** Fake robot for `?mock`, so the UI can be exercised with nothing plugged in. */
 export function mockRobot(): Robot {
   let en = false, spd = 0.5, claw = 90;
@@ -62,6 +84,7 @@ export function mockRobot(): Robot {
   return {
     async send(target, c) {
       console.log('mock', target, JSON.stringify(c));
+      if (target === 'vision') return mockVision(c);
       if (c.command === 'enable') en = c.value;
       if (c.command === 'speed') { if (c.axis) aspd[axes.indexOf(c.axis)] = c.value; else spd = c.value; }
       if (c.command === 'accel') acc[axes.indexOf(c.axis)] = Math.max(0.05, c.value);

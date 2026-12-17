@@ -41,6 +41,11 @@ There is no reload step: save and the dev server refreshes locally; upload to up
 | Jog buttons | Move one axis (shoulder, elbow, base, pitch, roll) while held |
 | Claw slider | Opens or closes the claw |
 | Drink buttons | Pour tea, juice or water for a set time |
+| Show video | Live picture from the claw camera, with tags outlined |
+| Plan move to tag | Works out a move to the chosen AprilTag and shows it. Nothing moves yet |
+| Move arm | Runs the plan on screen. All joints move at once, with no obstacle avoidance |
 | Pot calibration | Records poses and syncs arm position from the potentiometers |
+
+The camera panel needs the `vision` component from `gripper-serial-module` (see its README). Add `?mock` to the dev server address to try the page without hardware.
 
 STOP is a software button, not an emergency stop. Be ready to cut power.

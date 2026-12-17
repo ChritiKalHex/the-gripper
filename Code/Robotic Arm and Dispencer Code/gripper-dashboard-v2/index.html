@@ -16,6 +16,7 @@
   .tune input[type=range] { width: 7.5em; vertical-align: middle; }
   .good { color: #4caf50; } .bad, #pouring { color: #ff5252; font-weight: 700; }
   .armed { background: #ffb300; color: #000; }
+  #frame { width: 100%; border-radius: 8px; } #vision { white-space: pre-wrap; } #plantext { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -61,6 +62,18 @@
     <label><input id="presetclaw" type="checkbox" /> Go also moves the claw</label>
   </div>
   <div id="presets"></div>
+
+  <h3>Camera</h3>
+  <div class="row"><label><input id="video" type="checkbox" /> Show video</label></div>
+  <img id="frame" alt="Claw camera" hidden />
+  <pre id="vision">waiting…</pre>
+  <div class="row">
+    <label>Tag <select id="tag"></select></label>
+    <button id="plan" disabled>Plan move to tag</button>
+    <button id="go" hidden>Move arm</button>
+  </div>
+  <p id="plantext"></p>
+  <p><small>Planning doesn't move the arm, but it resets the wrist zero to home, like presets do.</small></p>
 
   <h3>Pot calibration</h3>
   <div class="row">

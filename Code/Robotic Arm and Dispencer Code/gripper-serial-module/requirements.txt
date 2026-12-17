@@ -4,3 +4,7 @@ viam-sdk==0.85.2
 typing-extensions
 
 pyserial>=3.5
+
+opencv-python-headless>=4.10
+
+numpy

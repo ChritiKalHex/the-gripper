@@ -6,6 +6,7 @@ ARM        {"command": "enable", "value": true}      {"command": "stop"}
            {"command": "jog",  "axis": "SH", "value": 0.5}     (-1..1; 0 stops; keeps going until stopped
                                                                 or the client goes quiet for 1 s)
            {"command": "move", "axis": "EL", "value": 20}      (user units: mm for SH/EL, degrees otherwise)
+           {"command": "move_all", "targets": {"SH": 5, "EL": -3, "BASE": 20}}   several axes at once; STOP cancels all
            {"command": "speed", "value": 0.5}   (master scale for every axis; the D-pad moves this one)
            {"command": "speed", "axis": "EL", "value": 0.4}   (that axis's own trim, 0..1; multiplies the master)
            {"command": "accel", "axis": "EL", "value": 0.5}   (that axis's acceleration, 0.05..1 of its config.h accel;
@@ -126,6 +127,11 @@ def _handle(link, role, cmd, num_valves, allow_raw, drinks, cal=None, sample_s=1
     if name == "move":
         axis, value = _axis(cmd), _float(cmd, "value")
         return _outcome(link.request(f"MOVE {axis} {value:.3f}"))
+    if name == "move_all":
+        targets = cmd.get("targets")
+        if not isinstance(targets, Mapping) or not targets:
+            raise ValueError("'targets' must be like {\"SH\": 5, \"EL\": -3}")
+        return _outcome(link.move_all({_axis({"axis": a}): _float(targets, a) for a in targets}))
     if name == "speed":
         value = _float(cmd, "value", 0, 1)
         if "axis" in cmd:                       # one motor's own trim
