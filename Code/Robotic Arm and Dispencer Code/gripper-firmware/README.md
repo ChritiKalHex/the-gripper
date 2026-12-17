@@ -46,6 +46,102 @@ python3 pi/controller_bridge.py --arm /dev/ttyUSB0 --dispenser /dev/ttyUSB1    #
 - `STOP` halts motion; whether it also releases the motors is `STOP_DISABLES_DRIVERS` in config.h.
 - Dispenser closes every valve if the Pi is silent for 1 s while a valve is open. Keep sending `PING`.
 
+# Controls
+
+What every controller input and dashboard button does, and where it is configured. Current as of Dec 14, 2026. Checked against the code and a mock dashboard, not on the real arm.
+
+## Xbox controller
+
+Actions are set in `gripper-serial-module/src/models/mapper.py` (`Mapper.update`). Viam button names are translated in `padhub.py` (`BUTTONS`, `pad_from_events`).
+
+| Input | Action |
+|---|---|
+| LT / RT | Jog shoulder / elbow (analog) |
+| LB / RB + trigger | Reverse that joint (a bumper alone does nothing) |
+| Right stick left/right | Rotate base |
+| Left stick up/down | Wrist pitch |
+| Left stick left/right | Wrist roll |
+| D-pad up/down | Speed ±10%, starts at 50%, range 10–100% |
+| D-pad left/right | Claw servo, hold to move (left lowers the angle, right raises it) |
+| Start | Enable / disable motors |
+| A | Set wrist home at the current position (does not move) |
+| Y | Set wrist zero here; twice within 0.5 s resets zero to home |
+| B | Stop arm and close valves; sticks, triggers and claw are ignored until released |
+| X | Close any open valve and select the next one |
+| Guide | Open/close the selected valve (no time limit) |
+| Back | Write status to the Viam log |
+
+Notes:
+
+- **Start** follows the state the arm ESP reports. With no fresh telemetry it sends *disable*.
+- **Claw** speed is `CLAW_RATE_DPS` (60°/s). To swap directions, set `SIGN["CLAW"] = -1` in `mapper.py`.
+- The claw moves even when motors are disabled, because the firmware does not gate the servo.
+- `gripper-firmware/pi/controller_bridge.py` (laptop tool) has its own mapping and still has the old Start and no claw control.
+
+## Dashboard
+
+Layout is in `gripper-dashboard-v2/index.html`, behavior in `src/main.ts`.
+
+| Control | Action |
+|---|---|
+| STOP (or Esc) | Stop arm, close valves, pause the gamepads |
+| Resume gamepads | Un-pause the gamepads |
+| Enable / Disable | Allow or block motion |
+| Speed | Set the global speed (on release) |
+| Tea / Juice / Water | Timed pour, default 2 s, max 10 s |
+| Jog − / + | Move an axis while held |
+| Jog power | Scale dashboard jogs only (default 20%) |
+| Claw slider | 0–180°, sent on release; follows D-pad moves |
+| Set wrist home here | Two clicks. Same as A; also moves the ±45° wrist limits |
+| Set wrist zero here | Same as Y |
+| Reset zero to home | Same as Y twice |
+| Save current pose | Reset wrist zero to home, then save all five axis positions and the claw angle |
+| Go (preset) | Reset wrist zero to home, then move all axes at once; claw too if the box is ticked |
+| Delete (preset) | Two clicks |
+| Capture pose | Record a pot reading with your measured angle (deg) and actuator length (mm, optional) |
+| Status | Show pot calibration and live readings |
+| Preview sync | Show the position correction without applying it |
+| Apply sync | Two clicks. Correct the selected joint's position; "force" skips the 10 mm cap |
+| config.h snippet | Show pot calibration lines to paste into firmware |
+| Clear joint | Two clicks. Delete all calibration points for the selected joint |
+
+### Presets
+
+- Stored in the browser, so another device or browser will not see them.
+- Positions are relative to home, which is wherever the arm was at power-up. Power up in the same pose, or pot sync the shoulder and elbow first. Base and wrist have no sensor.
+- Pressing home (A or the button) after saving changes what the wrist positions mean.
+- The base has no limit and returns by the same number of degrees it turned, so watch the cables.
+- Motors must be enabled. STOP cancels a preset in progress.
+
+See `gripper-firmware/CALIBRATION.md` for the calibration procedure.
+
+## Where else settings live
+
+| Setting | File |
+|---|---|
+| Speeds, soft limits, pins, motor direction | `gripper-firmware/src/arm/config.h` |
+| Valve pins and watchdog | `gripper-firmware/src/dispenser/main.cpp` |
+| Command names (`do_command`) | `gripper-serial-module/src/models/dispatch.py` |
+
+## Known issues
+
+- After a dashboard STOP, Xbox B does nothing until **Resume gamepads** is pressed.
+- B does not override a held dashboard jog; the jog restarts it.
+- Resume can cause immediate motion if a trigger or stick is held.
+- Disable and STOP cannot cut motor power: no enable pins are wired (`255` in `config.h`).
+- The speed slider shows 30% at load while the firmware starts at 50%; D-pad and slider do not sync.
+- After a dashboard STOP, Guide may need two presses.
+- `config.h` uses GPIO 20 for elbow direction, a USB pin its own comment says to avoid.
+- X and Y may be swapped on Linux; verify before relying on them.
+
+This is software control only. It is not an emergency stop.
+
+## Testing without moving anything
+
+1. Send `{"command":"set_dry_run","value":true}` to `teleop`.
+2. Press a few inputs, then send `{"command":"status"}` and check `recent_commands` (last 10).
+3. Dry run covers the gamepads only. For the dashboard, open it with `?mock` and watch the browser console.
+
 # Shoulder and elbow calibration
 
 Calibrates two things: how many motor steps make 1 mm (`stepsPerUnit`), and what each joint pot reads at known actuator positions.

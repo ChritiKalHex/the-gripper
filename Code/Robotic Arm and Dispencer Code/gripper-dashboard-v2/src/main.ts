@@ -1,53 +1,33 @@
-import {
-  connect,
-  hostedLogin,
-  mockRobot,
-  type Login,
-  type Robot,
-  type Target,
-} from "./robot";
+import { connect, hostedLogin, mockRobot, Refused, type Login, type Robot, type Target } from './robot';
 
 const MAX_POUR_S = 10;
-const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
-const log = (msg: string) => {
-  $("log").textContent =
-    `${new Date().toLocaleTimeString()}  ${msg}\n` + $("log").textContent;
-};
+const PRESET_KEY = 'gripper-presets';
+const AXES = ['SH', 'EL', 'BASE', 'PITCH', 'ROLL']; // same order as stat.pos
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const log = (msg: string) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${msg}\n` + $('log').textContent; };
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 let robot: Robot;
 let linkUp = false;
-const fresh: Record<string, boolean> = {
-  "arm-esp": false,
-  "dispenser-esp": false,
-};
-let pour: {
-  drink: string;
-  timer: number;
-  stuck: boolean 
-} | null = null;
+const fresh: Record<string, boolean> = { 'arm-esp': false, 'dispenser-esp': false };
+let pour: { drink: string; timer: number; stuck: boolean } | null = null;
+let stops = 0;            // bumped by STOP, so a preset in progress knows to give up
+let clawDragging = false; // don't yank the slider out from under a finger
 
-// At most one axis jogs at a time.
-let held: { 
-  axis: string;
-  timer: number 
-} | null = null;
+// The one jog being held right now (one axis at a time).
+let held: { axis: string; timer: number } | null = null;
 
 function startJog(axis: string, dir: number) {
   releaseJog();
   const mine = { axis, timer: 0 };
   held = mine;
-  const value = (dir * Number($<HTMLInputElement>("power").value)) / 100;
+  const value = (dir * Number($<HTMLInputElement>('power').value)) / 100;
   const tick = async () => {
-    const ok = await run("arm-esp", { command: "jog", axis, value });
-    // Released mid-flight: resend zero so the stale jog isn't the last command.
-    if (held !== mine) {
-      if (held?.axis !== axis)
-        run("arm-esp", { command: "jog", axis, value: 0 });
-      return;
-    }
+    const ok = await run('arm-esp', { command: 'jog', axis, value });
+    // Released while this was in flight: send the zero again so it is the last word.
+    if (held !== mine) { if (held?.axis !== axis) run('arm-esp', { command: 'jog', axis, value: 0 }); return; }
     if (!ok) return releaseJog();
-    mine.timer = window.setTimeout(tick, 250); // must stay well under the module's 1 s jog expiry
+    mine.timer = window.setTimeout(tick, 250); // refresh well inside the module's 1 s expiry
   };
   tick();
 }
@@ -57,209 +37,274 @@ function releaseJog() {
   const { axis, timer } = held;
   held = null;
   clearTimeout(timer);
-  run("arm-esp", { command: "jog", axis, value: 0 });
+  run('arm-esp', { command: 'jog', axis, value: 0 });
 }
 
 function buildJogs() {
-  for (const [axis, label] of [
-    ["SH", "Shoulder"],
-    ["EL", "Elbow"],
-    ["BASE", "Base"],
-    ["PITCH", "Wrist pitch"],
-    ["ROLL", "Wrist roll"],
-  ]) {
-    const row = document.createElement("div");
-    row.className = "row";
+  for (const [axis, label] of [['SH', 'Shoulder'], ['EL', 'Elbow'], ['BASE', 'Base'], ['PITCH', 'Wrist pitch'], ['ROLL', 'Wrist roll']]) {
+    const row = document.createElement('div');
+    row.className = 'row';
     row.innerHTML = `<span style="width:7em">${label}</span><button class="jog" disabled>−</button><button class="jog" disabled>+</button>`;
-    row.querySelectorAll("button").forEach((b, i) => {
-      b.onpointerdown = (e) => {
-        if (e.button === 0 && !b.disabled) {
-          b.setPointerCapture(e.pointerId);
-          startJog(axis, i ? 1 : -1);
-        }
-      };
+    row.querySelectorAll('button').forEach((b, i) => {
+      b.onpointerdown = e => { if (e.button === 0 && !b.disabled) { b.setPointerCapture(e.pointerId); startJog(axis, i ? 1 : -1); } };
+      // Every way a press can end.
       b.onpointerup = b.onpointercancel = b.onlostpointercapture = releaseJog;
-      b.oncontextmenu = (e) => e.preventDefault();
+      b.oncontextmenu = e => e.preventDefault(); // long-press on a phone
     });
-    $("jogs").append(row);
+    $('jogs').append(row);
   }
 }
 
-// Returns false and logs if the command fails.
+/** Send a command and report failures instead of swallowing them. */
 async function run(target: Target, command: Record<string, any>) {
+  try { await robot.send(target, command); return true; }
+  catch (e) { log(`FAILED ${target} ${command.command}: ${(e as Error).message}`); return false; }
+}
+
+/** Two clicks within 3 s. Not window.confirm(): that freezes the page, including the timer that closes a valve. */
+function armed(button: HTMLButtonElement, action: () => unknown) {
+  const label = button.textContent!;
+  let timer = 0;
+  const reset = () => { clearTimeout(timer); timer = 0; button.textContent = label; button.classList.remove('armed'); };
+  button.onclick = () => {
+    if (timer) { reset(); action(); return; }
+    button.textContent = `Click again: ${label.toLowerCase()}`;
+    button.classList.add('armed');
+    timer = window.setTimeout(reset, 3000);
+  };
+}
+
+// ---- presets -----------------------------------------------------------------
+type Preset = { name: string; pos: number[]; claw: number };
+
+function loadPresets(): Preset[] {
+  try { return JSON.parse(localStorage.getItem(PRESET_KEY) ?? '[]'); } catch { return []; }
+}
+function storePresets(list: Preset[]) {
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); }
+  catch { log('could not store presets in this browser'); }
+  renderPresets(list);
+}
+
+async function armStat() {
+  const { status: s } = await robot.send('arm-esp', { command: 'status' });
+  if (!s.connected || !s.stat || !(s.stat_age_s <= 1)) throw new Error('no fresh telemetry from the arm');
+  return s.stat;
+}
+
+async function savePreset() {
+  const name = $<HTMLInputElement>('presetname').value.trim();
+  if (!name) return log('type a preset name first');
+  // Store home-relative numbers, so moving the wrist zero later doesn't change what a preset means.
+  if (!(await run('arm-esp', { command: 'zero_reset' }))) return;
+  await sleep(200); // let telemetry catch up with the new zero
   try {
-    await robot.send(target, command);
-    return true;
+    const stat = await armStat();
+    storePresets([...loadPresets().filter(p => p.name !== name), { name, pos: stat.pos, claw: stat.claw }]);
+    log(`saved preset "${name}"`);
+  } catch (e) { log(`preset not saved: ${(e as Error).message}`); }
+}
+
+async function goPreset(p: Preset) {
+  releaseJog();
+  const mine = stops;
+  try {
+    if (!(await armStat()).en) return log('enable the motors before going to a preset');
+  } catch (e) { return log(`preset not sent: ${(e as Error).message}`); }
+  const commands: Record<string, any>[] = [{ command: 'zero_reset' }, ...AXES.map((axis, i) => ({ command: 'move', axis, value: p.pos[i] }))];
+  if ($<HTMLInputElement>('presetclaw').checked) commands.push({ command: 'claw', deg: p.claw });
+  for (const c of commands) {
+    if (stops !== mine) return;
+    const ok = await run('arm-esp', c);
+    // STOP pressed while this one was in flight: stop again so it is the last word.
+    if (stops !== mine) { run('arm-esp', { command: 'stop' }); return; }
+    if (!ok) { run('arm-esp', { command: 'stop' }); return log(`preset "${p.name}" aborted`); }
+  }
+  log(`going to "${p.name}"`);
+}
+
+function renderPresets(list = loadPresets()) {
+  $('presets').replaceChildren(...list.map(p => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const label = document.createElement('span');
+    label.style.width = '7em';
+    label.textContent = p.name; // textContent: a name is never treated as HTML
+    const go = document.createElement('button');
+    go.className = 'armctl';
+    go.textContent = 'Go';
+    go.disabled = !(linkUp && fresh['arm-esp']);
+    go.onclick = () => goPreset(p);
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    armed(del, () => storePresets(loadPresets().filter(q => q.name !== p.name)));
+    row.append(label, go, del);
+    return row;
+  }));
+}
+
+// ---- pot calibration ---------------------------------------------------------
+async function pot(command: Record<string, any>) {
+  $('potout').textContent = `${command.command}…`;
+  try {
+    // capture averages ~1 s of readings on the Pi, so give it longer than a normal command
+    const { ok, ...rest } = await robot.send('arm-esp', command, 5000);
+    $('potout').textContent = rest.config_h ?? (Object.keys(rest).length ? JSON.stringify(rest, null, 2) : `${command.command}: ok`);
   } catch (e) {
-    log(`FAILED ${target} ${command.command}: ${(e as Error).message}`);
-    return false;
+    $('potout').textContent = e instanceof Refused ? JSON.stringify(e.reply, null, 2) : `no reply: ${(e as Error).message}`;
+    log(`FAILED arm-esp ${command.command}`);
   }
 }
+const joint = () => $<HTMLSelectElement>('joint').value;
 
-// Enables each control only while its ESP's telemetry is fresh. STOP stays enabled.
+function capture() {
+  const deg = $<HTMLInputElement>('potdeg').value, mm = $<HTMLInputElement>('potmm').value;
+  if (deg === '') return log('enter the measured angle first');
+  pot({ command: 'pot_capture', joint: joint(), deg: Number(deg), ...(mm !== '' && { mm: Number(mm) }) });
+}
+const sync = (dry: boolean) => pot({ command: 'pot_sync', joint: joint(), dry_run: dry, force: $<HTMLInputElement>('potforce').checked });
+
+// Controls are only live when their ESP's data is fresh. STOP is never disabled.
 function refreshButtons() {
-  const arm = linkUp && fresh["arm-esp"],
-    disp = linkUp && fresh["dispenser-esp"];
+  const arm = linkUp && fresh['arm-esp'], disp = linkUp && fresh['dispenser-esp'];
   if (!arm) releaseJog();
-  document
-    .querySelectorAll<HTMLButtonElement>(".jog")
-    .forEach((b) => (b.disabled = !arm));
-  for (const id of ["enable", "disable", "speed", "resume", "claw"])
-    $<HTMLInputElement>(id).disabled = !arm;
-  document
-    .querySelectorAll<HTMLButtonElement>(".drink")
-    .forEach((b) => (b.disabled = !disp || !!pour));
-  $("link").textContent = linkUp ? "connected" : "DISCONNECTED";
-  $("link").className = linkUp ? "good" : "bad";
+  document.querySelectorAll<HTMLButtonElement>('.jog, .armctl').forEach(b => (b.disabled = !arm));
+  for (const id of ['enable', 'disable', 'speed', 'resume', 'claw']) $<HTMLInputElement>(id).disabled = !arm;
+  document.querySelectorAll<HTMLButtonElement>('.drink').forEach(b => (b.disabled = !disp || !!pour));
+  $('link').textContent = linkUp ? 'connected' : 'DISCONNECTED';
+  $('link').className = linkUp ? 'good' : 'bad';
 }
 
-async function poll(target: "arm-esp" | "dispenser-esp") {
+async function poll(target: 'arm-esp' | 'dispenser-esp') {
   let text: string;
   try {
-    const { status: s } = await robot.send(target, { command: "status" });
+    const { status: s } = await robot.send(target, { command: 'status' });
     fresh[target] = s.connected && s.stat != null && s.stat_age_s <= 1;
-    text = `serial: ${s.connected ? "up" : "DOWN"} (${s.port})\nstat age: ${s.stat_age_s?.toFixed(2) ?? "?"} s${fresh[target] ? "" : "  STALE"}\nlast error: ${s.last_error || "none"}`;
-    if (target === "arm-esp" && s.stat) {
-      const flag = (i: number) => (s.stat.ok?.[i] ? "ok" : "BAD POT");
-      const deg = (i: number) => s.stat.ang?.[i]?.toFixed(1) ?? "?";
-      text += `\ndrivers: ${s.stat.en ? "ENABLED" : "disabled"}   speed: ${s.stat.spd}\nshoulder: ${deg(0)}° [${flag(0)}]\nelbow:    ${deg(1)}° [${flag(1)}]\nforearm:  ${deg(2)}°`;
+    text = `serial: ${s.connected ? 'up' : 'DOWN'} (${s.port})\nstat age: ${s.stat_age_s?.toFixed(2) ?? '?'} s${fresh[target] ? '' : '  STALE'}\nlast error: ${s.last_error || 'none'}`;
+    if (target === 'arm-esp' && s.stat) {
+      const flag = (i: number) => (s.stat.ok?.[i] ? 'ok' : 'BAD POT');
+      const deg = (i: number) => s.stat.ang?.[i]?.toFixed(1) ?? '?';
+      text += `\ndrivers: ${s.stat.en ? 'ENABLED' : 'disabled'}   speed: ${s.stat.spd}\nshoulder: ${deg(0)}° [${flag(0)}]\nelbow:    ${deg(1)}° [${flag(1)}]\nforearm:  ${deg(2)}°`;
+      // Follow claw moves made from the Xbox D-pad.
+      if (!clawDragging && s.stat.claw != null) {
+        $<HTMLInputElement>('claw').value = String(s.stat.claw);
+        $('clawval').textContent = s.stat.claw + '°';
+      }
     }
-    if (target === "dispenser-esp" && s.stat)
-      text += `\nvalves: ${s.stat.valves?.join(" ")}`;
+    if (target === 'dispenser-esp' && s.stat) text += `\nvalves: ${s.stat.valves?.join(' ')}`;
   } catch (e) {
     fresh[target] = false;
     text = `no reply: ${(e as Error).message}`;
   }
   $(target).textContent = text;
-  // Never keep pouring without dispenser telemetry.
-  if (target === "dispenser-esp" && !fresh[target] && pour && !pour.stuck)
-    endPour("telemetry lost");
+  // A pour on a dispenser we can't see is not a pour we want.
+  if (target === 'dispenser-esp' && !fresh[target] && pour && !pour.stuck) endPour('telemetry lost');
   refreshButtons();
-  // Not setInterval: slow links would pile up requests.
+  // Schedule the next poll only after this one finishes, so slow links don't pile up requests.
   setTimeout(() => poll(target), 300);
 }
 
 async function stopAll() {
-  log("STOP");
+  stops++;
+  log('STOP');
   releaseJog();
-  // Parallel so a slow device can't delay the others.
-  // Pausing teleop stops a held gamepad trigger from restarting motion.
-  await Promise.all([
-    run("teleop", { command: "pause", value: true }),
-    run("arm-esp", { command: "stop" }),
-    endPour("STOP"),
-  ]);
+  // In parallel: one slow or broken device must not delay the others.
+  // teleop pause also makes it ignore the gamepads, so a held trigger can't restart motion.
+  await Promise.all([run('teleop', { command: 'pause', value: true }), run('arm-esp', { command: 'stop' }), endPour('STOP')]);
 }
 
 async function startPour(drink: string) {
   if (pour) return;
-  const secs = Math.min(
-    Math.max(Number($<HTMLInputElement>("secs").value) || 0, 0),
-    MAX_POUR_S,
-  );
+  const secs = Math.min(Math.max(Number($<HTMLInputElement>('secs').value) || 0, 0), MAX_POUR_S);
   if (!secs) return;
-  // Set the close timer before opening: the valve may open even if the reply is lost.
-  const mine = {
-    drink,
-    stuck: false,
-    timer: window.setTimeout(() => endPour("done"), secs * 1000),
-  };
+  // Arm the close timer BEFORE opening: if the open reply is lost, the valve may still have opened.
+  const mine = { drink, stuck: false, timer: window.setTimeout(() => endPour('done'), secs * 1000) };
   pour = mine;
-  $("pouring").textContent = `pouring ${drink} (${secs} s)`;
+  $('pouring').textContent = `pouring ${drink} (${secs} s)`;
   refreshButtons();
-  const ok = await run("dispenser-esp", {
-    command: "valve",
-    drink,
-    open: true,
-  });
-  // STOP may have landed while the open was in flight.
-  if (!ok || pour !== mine) await endPour("open failed or cancelled");
+  const ok = await run('dispenser-esp', { command: 'valve', drink, open: true });
+  // If STOP landed while the open was in flight, or the open failed, close again.
+  if (!ok || pour !== mine) await endPour('open failed or cancelled');
 }
 
-// Sends close_all even with no pour active; retries until the dispenser confirms.
+/** Always sends close_all, even with no pour active. Retries until the dispenser confirms. */
 async function endPour(reason: string) {
   if (pour) clearTimeout(pour.timer);
-  const closed = await run("dispenser-esp", { command: "close_all" });
-  if (closed) {
-    if (pour) log(`valves closed (${reason})`);
-    pour = null;
-    $("pouring").textContent = "";
-  } else {
-    pour ??= { drink: "?", timer: 0, stuck: true };
+  const closed = await run('dispenser-esp', { command: 'close_all' });
+  if (closed) { if (pour) log(`valves closed (${reason})`); pour = null; $('pouring').textContent = ''; }
+  else {
+    pour ??= { drink: '?', timer: 0, stuck: true };
     pour.stuck = true;
     clearTimeout(pour.timer);
-    pour.timer = window.setTimeout(() => endPour("retry"), 500);
-    $("pouring").textContent = "VALVE MAY BE OPEN. Cut dispenser power!";
+    pour.timer = window.setTimeout(() => endPour('retry'), 500);
+    $('pouring').textContent = 'VALVE MAY BE OPEN. Cut dispenser power!';
   }
   refreshButtons();
 }
 
 function wire() {
   buildJogs();
-  const power = $<HTMLInputElement>("power"),
-    claw = $<HTMLInputElement>("claw");
-  power.oninput = () => ($("powerval").textContent = power.value + "%");
-  claw.oninput = () => ($("clawval").textContent = claw.value + "°");
-  claw.onchange = () =>
-    run("arm-esp", { command: "claw", deg: Number(claw.value) });
-  window.addEventListener("blur", releaseJog);
-  $("stop").onclick = stopAll;
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Escape") stopAll();
-  });
-  $("resume").onclick = () => run("teleop", { command: "pause", value: false });
-  $("enable").onclick = () =>
-    run("arm-esp", { command: "enable", value: true });
-  $("disable").onclick = () =>
-    run("arm-esp", { command: "enable", value: false });
-  const speed = $<HTMLInputElement>("speed");
-  speed.oninput = () => ($("speedval").textContent = speed.value + "%");
-  speed.onchange = () =>
-    run("arm-esp", { command: "speed", value: Number(speed.value) / 100 }); // not oninput: one command per drag
-  document
-    .querySelectorAll<HTMLButtonElement>(".drink")
-    .forEach((b) => (b.onclick = () => startPour(b.dataset.drink!)));
-  // Best effort: the browser may kill the page before these messages leave.
-  const bail = () => {
-    releaseJog();
-    if (pour) endPour("page hidden");
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) bail();
-  });
-  window.addEventListener("pagehide", bail);
+  renderPresets();
+  const power = $<HTMLInputElement>('power'), claw = $<HTMLInputElement>('claw');
+  power.oninput = () => ($('powerval').textContent = power.value + '%');
+  claw.oninput = () => { clawDragging = true; $('clawval').textContent = claw.value + '°'; };
+  claw.onpointerup = claw.onblur = () => window.setTimeout(() => (clawDragging = false), 500);
+  claw.onchange = async () => { await run('arm-esp', { command: 'claw', deg: Number(claw.value) }); clawDragging = false; };
+  window.addEventListener('blur', releaseJog);
+  $('stop').onclick = stopAll;
+  document.addEventListener('keydown', e => { if (e.code === 'Escape') stopAll(); });
+  $('resume').onclick = () => run('teleop', { command: 'pause', value: false });
+  $('enable').onclick = () => run('arm-esp', { command: 'enable', value: true });
+  $('disable').onclick = () => run('arm-esp', { command: 'enable', value: false });
+  const speed = $<HTMLInputElement>('speed');
+  speed.oninput = () => ($('speedval').textContent = speed.value + '%');
+  speed.onchange = () => run('arm-esp', { command: 'speed', value: Number(speed.value) / 100 }); // on release only
+  document.querySelectorAll<HTMLButtonElement>('.drink').forEach(b => (b.onclick = () => startPour(b.dataset.drink!)));
+
+  armed($<HTMLButtonElement>('home'), () => run('arm-esp', { command: 'home' }));
+  $('zero').onclick = () => run('arm-esp', { command: 'zero' });
+  $('zeroreset').onclick = () => run('arm-esp', { command: 'zero_reset' });
+  $('presetsave').onclick = savePreset;
+  $('potcapture').onclick = capture;
+  $('potstatus').onclick = () => pot({ command: 'pot_status' });
+  $('potpreview').onclick = () => sync(true);
+  armed($<HTMLButtonElement>('potsync'), () => sync(false));
+  $('potsnippet').onclick = () => pot({ command: 'pot_snippet' });
+  armed($<HTMLButtonElement>('potclear'), () => pot({ command: 'pot_clear', joint: joint() }));
+
+  // Best effort only: a browser may kill the page before these messages leave.
+  const bail = () => { releaseJog(); if (pour) endPour('page hidden'); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bail(); });
+  window.addEventListener('pagehide', bail);
 }
 
 async function start(login: Login | null) {
   try {
     robot = login ? await connect(login) : mockRobot();
-  } catch (e) {
-    log(`connect failed: ${(e as Error).message}`);
-    return;
-  }
-  $("login").hidden = true;
+  } catch (e) { log(`connect failed: ${(e as Error).message}`); return; }
+  $('login').hidden = true;
   wire();
-  robot.onLink((up) => {
+  robot.onLink(up => {
     linkUp = up;
-    // A dropped link or closed tab can leave a valve open.
-    if (up) endPour("connected");
+    // On (re)connect, shut any valve left open by an earlier drop or a closed tab.
+    if (up) endPour('connected');
     refreshButtons();
   });
-  poll("arm-esp");
-  poll("dispenser-esp");
+  poll('arm-esp');
+  poll('dispenser-esp');
 }
 
-if (new URLSearchParams(location.search).has("mock")) start(null);
+if (new URLSearchParams(location.search).has('mock')) start(null);
 else {
   const hosted = hostedLogin();
   if (hosted) start(hosted);
   else {
-    // Manual login for local use; credentials aren't persisted. Hosted logins come from Viam.
-    $("login").hidden = false;
-    $<HTMLFormElement>("login").onsubmit = (e) => {
+    // Local dev: you type the key into your own browser. It is kept in memory only.
+    $('login').hidden = false;
+    $<HTMLFormElement>('login').onsubmit = e => {
       e.preventDefault();
       const v = (id: string) => $<HTMLInputElement>(id).value.trim();
-      start({ host: v("host"), keyId: v("keyid"), key: v("key") });
+      start({ host: v('host'), keyId: v('keyid'), key: v('key') });
     };
   }
 }

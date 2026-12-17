@@ -2,10 +2,12 @@
 Turns a dashboard / do_command dict into ESP commands. No Viam or serial imports: unit-testable.
 
 ARM        {"command": "enable", "value": true}      {"command": "stop"}
+           {"command": "toggle_enable"}    (flips what the ESP reports; no fresh telemetry = disable)
            {"command": "jog",  "axis": "SH", "value": 0.5}     (-1..1; 0 stops; keeps going until stopped
                                                                 or the client goes quiet for 1 s)
            {"command": "move", "axis": "EL", "value": 20}      (user units: mm for SH/EL, degrees otherwise)
            {"command": "speed", "value": 0.5}   {"command": "claw", "deg": 90}
+           {"command": "claw_step", "delta": -2}    (move the claw relative to where it is now)
            {"command": "home"}  {"command": "zero"}  {"command": "zero_reset"}
            POT SKELETON (joint = "SH" | "EL"; see potcal.py):
            {"command": "pot_capture", "joint": "SH", "deg": 30.0, "mm": 85.0}   hold still! averages ~1 s of pot readings
@@ -23,6 +25,9 @@ from typing import Any, Dict, Mapping, Sequence
 
 AXES = {"SH": "SH", "SHOULDER": "SH", "EL": "EL", "ELBOW": "EL",
         "BASE": "BASE", "PITCH": "PITCH", "ROLL": "ROLL"}
+
+CLAW_CACHE_S = 0.5        # trust our own last claw target this long (telemetry lags a command slightly)
+CLAW_CACHE_DEG = 10       # ...but only while it agrees with the ESP to within this
 
 
 def _float(cmd: Mapping[str, Any], key: str, lo: float = None, hi: float = None) -> float:
@@ -103,6 +108,8 @@ def _handle(link, role, cmd, num_valves, allow_raw, drinks, cal=None, sample_s=1
         return _pot(link, name, cmd, cal, sample_s)
     if name == "enable":
         return _outcome(link.request(f"EN {1 if cmd.get('value') else 0}"))
+    if name == "toggle_enable":
+        return _toggle_enable(link)
     if name == "stop":
         return _outcome(link.stop_all())
     if name == "jog":
@@ -118,12 +125,38 @@ def _handle(link, role, cmd, num_valves, allow_raw, drinks, cal=None, sample_s=1
     if name == "speed":
         return _outcome(link.request(f"SPEED {_float(cmd, 'value', 0, 1):.2f}"))
     if name == "claw":
-        return _outcome(link.request(f"CLAW {_float(cmd, 'deg', 0, 180):.0f}"))
+        return _claw(link, _float(cmd, "deg", 0, 180))
+    if name == "claw_step":
+        delta = _float(cmd, "delta", -180, 180)
+        current = float(_fresh_stat(link)["claw"])
+        cached = getattr(link, "claw_target", None)
+        if (cached is not None and time.monotonic() - link.claw_time < CLAW_CACHE_S
+                and abs(cached - current) <= CLAW_CACHE_DEG):
+            current = cached
+        return _claw(link, max(0.0, min(180.0, current + delta)))
     if name in ("home", "zero"):
         return _outcome(link.request(name.upper()))
     if name == "zero_reset":
         return _outcome(link.request("ZERO RESET"))
     return {"ok": False, "error": f"unknown arm command {name!r}"}
+
+
+def _claw(link, deg: float) -> Dict[str, Any]:
+    out = _outcome(link.request(f"CLAW {deg:.0f}"))
+    if out["ok"]:
+        link.claw_target, link.claw_time = round(deg), time.monotonic()
+    return out
+
+
+def _toggle_enable(link) -> Dict[str, Any]:
+    # Fail safe: only ENABLE when we can actually see that the drivers are disabled right now.
+    try:
+        enable = _fresh_stat(link).get("en") == 0
+    except ValueError:
+        enable = False
+    out = _outcome(link.request(f"EN {1 if enable else 0}"))
+    out["enabled_requested"] = enable
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- pots (skeleton)

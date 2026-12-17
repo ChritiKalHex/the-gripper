@@ -1,75 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>the-gripper</title>
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-    
-    body {
-      font: 16px system-ui, sans-serif;
-      max-width: 640px;
-      margin: auto;
-      padding: 12px;
-    }
-
-    button {
-      font: inherit;
-      padding: 10px 16px;
-    }
-
-    #stop {
-      width: 100%;
-      font-size: 2.5rem;
-      font-weight: 800;
-      padding: 28px;
-      background: #c62828;
-      color: #fff;
-      border: 0;
-      border-radius: 12px;
-      position: sticky;
-      top: 8px;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin: 12px 0;
-    }
-
-    pre {
-      background: #8882;
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-    }
-
-    .jog {
-      min-width: 72px;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .good {
-      color: #4caf50;
-    }
-
-    .bad,
-    #pouring {
-      color: #ff5252;
-      font-weight: 700;
-    }
-  </style>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>the-gripper</title>
+<style>
+  :root { color-scheme: dark; }
+  [hidden] { display: none !important; } /* .row sets display:flex, which would otherwise beat `hidden` */
+  body { font: 16px system-ui, sans-serif; max-width: 640px; margin: auto; padding: 12px; }
+  button { font: inherit; padding: 10px 16px; }
+  #stop { width: 100%; font-size: 2.5rem; font-weight: 800; padding: 28px; background: #c62828; color: #fff; border: 0; border-radius: 12px; position: sticky; top: 8px; z-index: 1; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  pre { background: #8882; padding: 10px; border-radius: 8px; overflow-x: auto; }
+  .jog { min-width: 72px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .good { color: #4caf50; } .bad, #pouring { color: #ff5252; font-weight: 700; }
+  .armed { background: #ffb300; color: #000; }
+</style>
 </head>
 <body>
   <button id="stop">STOP</button>
@@ -84,8 +29,7 @@
     <button id="enable" disabled>Enable</button><button id="disable" disabled>Disable</button>
     <button id="resume" disabled>Resume gamepads</button>
   </div>
-  <div class="row"><label>Speed <input id="speed" type="range" min="0" max="100" value="30" disabled /></label><span
-      id="speedval">30%</span></div>
+  <div class="row"><label>Speed <input id="speed" type="range" min="0" max="100" value="30" disabled /></label><span id="speedval">30%</span></div>
   <div class="row">
     <button class="drink" data-drink="tea" disabled>Tea</button>
     <button class="drink" data-drink="juice" disabled>Juice</button>
@@ -94,17 +38,46 @@
   </div>
   <p id="pouring"></p>
   <h3>Jog (hold to move)</h3>
-  <div class="row"><label>Jog power <input id="power" type="range" min="5" max="100" value="20" /></label><span
-      id="powerval">20%</span></div>
+  <div class="row"><label>Jog power <input id="power" type="range" min="5" max="100" value="20" /></label><span id="powerval">20%</span></div>
   <div id="jogs"></div>
-  <div class="row"><label>Claw <input id="claw" type="range" min="0" max="180" value="90" disabled /></label><span
-      id="clawval">90°</span></div>
-  <h3>Arm</h3>
-  <pre id="arm-esp">waiting…</pre>
-  <h3>Dispenser</h3>
-  <pre id="dispenser-esp">waiting…</pre>
-  <h3>Log</h3>
-  <pre id="log"></pre>
+  <div class="row"><label>Claw <input id="claw" type="range" min="0" max="180" value="90" disabled /></label><span id="clawval">90°</span></div>
+
+  <h3>Wrist home and zero</h3>
+  <div class="row">
+    <button id="home" class="armctl" disabled>Set wrist home here</button>
+    <button id="zero" class="armctl" disabled>Set wrist zero here</button>
+    <button id="zeroreset" class="armctl" disabled>Reset zero to home</button>
+  </div>
+  <p><small>None of these move the arm. Home also moves the wrist's ±45° limits, so it takes two clicks.</small></p>
+
+  <h3>Presets</h3>
+  <div class="row">
+    <input id="presetname" placeholder="preset name" />
+    <button id="presetsave" class="armctl" disabled>Save current pose</button>
+    <label><input id="presetclaw" type="checkbox" /> Go also moves the claw</label>
+  </div>
+  <div id="presets"></div>
+
+  <h3>Pot calibration</h3>
+  <div class="row">
+    <label>Joint <select id="joint"><option value="SH">Shoulder</option><option value="EL">Elbow</option></select></label>
+    <label>deg <input id="potdeg" type="number" step="0.1" style="width:6em" /></label>
+    <label>mm <input id="potmm" type="number" step="0.1" min="0" style="width:6em" placeholder="optional" /></label>
+    <button id="potcapture" class="armctl" disabled>Capture pose</button>
+  </div>
+  <div class="row">
+    <button id="potstatus" class="armctl" disabled>Status</button>
+    <button id="potpreview" class="armctl" disabled>Preview sync</button>
+    <button id="potsync" class="armctl" disabled>Apply sync</button>
+    <label><input id="potforce" type="checkbox" /> force (skip 10 mm cap)</label>
+    <button id="potsnippet" class="armctl" disabled>config.h snippet</button>
+    <button id="potclear" class="armctl" disabled>Clear joint</button>
+  </div>
+  <pre id="potout">no calibration command sent yet</pre>
+
+  <h3>Arm</h3><pre id="arm-esp">waiting…</pre>
+  <h3>Dispenser</h3><pre id="dispenser-esp">waiting…</pre>
+  <h3>Log</h3><pre id="log"></pre>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
