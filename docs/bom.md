@@ -44,9 +44,9 @@
 
 | Parts on the final robot | Cost |
 |--------|-----:|
-| Purchased (class-funded) | $102.16 |
-| Team-supplied | $356.40 |
-| Borrowed | $435.78 |
-| **Project value** | **$894.34** |
+| Purchased (class-funded) | $110.59 |
+| Team-supplied | $343.40 |
+| Borrowed | $390.10 |
+| **Project value** | **$844.09** |
 
 Total class funds spent, including the spare motor driver: $110.49
