@@ -317,7 +317,7 @@
             <p>The arm ESP32 controls 5 stepper motors through motor drivers and a servo for the claw. 2 steppers power the linear actuators for the shoulder and elbow, one turns the base, and 2 drive the wrist through the differential drive. The dispenser ESP32 controls a relay module that opens and closes drink valves.</p>
             <p>All 5 stepper motors use the 24 V DC supply.</p>
             <div class="card figure"><img src="images/system-architecture.png" alt="System architecture diagram showing power, controllers, drivers, motors and outputs"></div>
-            <h3>Wiring diagram</h3>
+            <h3>Wiring diagram<embed src="Gripper-wirring-diagram.pdf">
             <p>The wiring has 3 main parts: the Raspberry Pi, the arm, and the drink dispenser. The Pi connects to both ESP32s and the Xbox controller over USB. The arm motors are controlled by the ESP32 through 2 signals, step and direction, with each driver powering its motor through 4 wires. The claw gets its signal from the arm ESP32 and has its own 6 V supply. Potentiometers on the shoulder and elbow joints tell the ESP32 where the joints are. One DC supply powers all 5 motor drivers. The e-stop cuts power from that supply, so it can stop the motors even if the software fails. The claw servo is on a separate supply, so the e-stop does not cut it. The dispenser ESP32 switches 3 relays, one for each drink. The valves run on 110 V AC through a fuse, and the relays keep that away from the low-voltage electronics.</p>
             <!-- Replace the ph-img div with an <img> when the wiring diagram is ready -->
             <div class="card figure"><div class="ph-img diagram"></div></div>
