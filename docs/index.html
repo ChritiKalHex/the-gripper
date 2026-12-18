@@ -139,6 +139,8 @@
   .total-card p, .total-card .ph-text { color: rgba(255,255,255,.75); }
   td a { text-decoration: underline; }
   td:nth-child(n+2) { white-space: nowrap; }
+  .deps td:nth-child(n+2) { white-space: normal; }
+  .deps td:first-child { overflow-wrap: anywhere; } .deps td, .deps th { padding: 12px 10px; }
   .total-card .big { font-family: var(--head); font-size: 40px; font-weight: 700; }
 
   /* ---------- Learnings: numbered 2-col cards ---------- */
@@ -209,16 +211,19 @@
             claw grips the cup. It's controlled with an Xbox controller and a dashboard, with an e-stop and pause for safety.</p>
           <a href="#design" class="btn">The Design</a><a href="#team" class="btn ghost">The Team</a>
         </div>
-        <img class="photo hero-photo" src="images/final-arm.jpg" alt="The assembled Gripper arm on a workbench">
+        <video class="photo hero-photo" controls muted playsinline preload="none" poster="images/arm-demo.jpg" aria-label="Video of the assembled arm moving its wrist and rotating its base"><source src="images/arm-demo.mp4" type="video/mp4"></video>
       </div>
 
     <div class="stats">
       <div class="card stat"><div class="big">6</div><p>Motors moving the base, shoulder, elbow, wrist, and claw</p></div>
       <div class="card stat"><div class="big">3</div><p>Onboard computers running the arm and dispensers</p></div>
-      <div class="card stat"><div class="big">$110</div><p>Of class funds spent, plus $356 in team-supplied parts and $416 in borrowed parts</p></div>
+      <div class="card stat"><div class="big">$110</div><p>Of class funds spent, plus $369 in team-supplied parts and $436 in borrowed parts</p></div>
     </div>
 
-      <h2>Gallery</h2>
+      <h2>Project Objectives</h2>
+      <p>Our main goal for this project was to make a robotic arm capable of doing a task. We decided for this task to be drink making. We wanted the arm to at least have a shoulder and an elbow, as well as a rotating base and wrist, along with a claw. We wanted the arm to be controlled by teleop through some kind of external system, like a controller or a dashboard. We also wanted to make sure the arm was safe to use, by implementing things like emergency stops. Our limits for this project were mainly budget and time, as making a robot arm with the class budget and in only 8 weeks is very difficult.</p>
+
+      <h2 style="margin-top:48px;">Gallery</h2>
       <div class="bento">
         <img class="photo tall wide" src="images/prototype-demo.jpg" alt="Two team members with the working prototype arm">
         <img class="photo" src="images/sketch-linear-actuators.jpg" alt="Early sketch of the arm">
@@ -236,7 +241,7 @@
     <div class="container">
       <div class="page-head">
         <div class="idx">01</div>
-        <div><h1>Team</h1><div class="sub ph-text">Subtitle</div></div>
+        <div><h1>Team</h1><div class="sub">Who built The Gripper and what we learned</div></div>
       </div>
 
       <div class="team-grid">
@@ -245,7 +250,7 @@
           <div>
             <h3>Ellie Mullen</h3>
             <div class="role">Mechanical</div>
-            <p class="reflection">I worked on the general mechanical design of the structural arm (boom, rotating base, and elbow) and designed the claw. I learned about CAD, gearing, shaft drive design, torque calculations, methods of actuation, and methods of fabrication. A challenge I definitely faced was time– we came up pretty hard against the deadline, especially in terms of fabrication and assembly. If I could do this project again, I would have a much shorter prototyping window and focus on usable CAD for simulation above all else, as well as early part ordering. Our prototyping window was slightly too wide which influenced our timeline even with significant worktime contributed.</p>
+            <p class="reflection">I worked on the general mechanical design of the structural arm (boom, rotating base, and elbow) and designed the claw. I learned about CAD, gearing, shaft drive design, torque calculations, methods of actuation, and methods of fabrication. A challenge I definitely faced was time – we came up pretty hard against the deadline, especially in terms of fabrication and assembly. If I could do this project again, I would have a much shorter prototyping window and focus on usable CAD for simulation above all else, as well as early part ordering. Our prototyping window was slightly too wide, which influenced our timeline even with significant work time contributed.</p>
           </div>
         </div>
         <div class="card member">
@@ -253,7 +258,7 @@
           <div>
             <h3>Venkata Sai Smaran Vallabhaneni</h3>
             <div class="role">Software</div>
-            <p class="reflection">I worked alongside with Christ-Ismael on the software that controls the arm firmware and teleop dashboard. I learned more about how to program and manage low-level firmware, stepper motors, ranges of motion, and how mechanical design could end up dictating specifics in the code. A challenge I had to deal with was with having to manage PIE work alongside my other commitments, along with my initial confusion with how stepper motors are supposed to work. In the future, if I were to do something similar or plan to do something like this, I would probably modify my schedule (more ideally remove some commitments) to work more on the fewer tasks better, and while I think the final PIE result is acceptable, it could have been better if I actually understood how time worked.</p>
+            <p class="reflection">I worked alongside Christ-Ismael on the software that controls the arm firmware and teleop dashboard. I learned more about how to program and manage low-level firmware, stepper motors, ranges of motion, and how mechanical design could end up dictating specifics in the code. A challenge I had to deal with was having to manage PIE work alongside my other commitments, along with my initial confusion with how stepper motors are supposed to work. In the future, if I were to do something similar or plan to do something like this, I would probably modify my schedule (more ideally remove some commitments) to work more on the fewer tasks better, and while I think the final PIE result is acceptable, it could have been better if I actually understood how time worked.</p>
           </div>
         </div>
         <div class="card member">
@@ -261,7 +266,7 @@
           <div>
             <h3>Christ-Ismael Kone</h3>
             <div class="role">Software/Electrical</div>
-            <p class="reflection ">I worked on the software that controls the arm’s motors and sensors, the drink machine’s firmware, the controller mapping, and the teleop dashboard. On the physical side of things, I also worked on the electrical wiring and set up the control box, and I lathed metal components used in fabrication. I learned about current draw, writing firmware in C++, proper version control etiquette, working with the VIAM infrastructure, and how to properly operate a manual lathe. One of the challenges I faced was that I wasn’t nearly as communicative or proactive as I had ought to have been. There were instances where I didn’t speak up when I was unsure or confused about a part of the project because it made me feel inadequate. That’s something that I’ll keep in mind for future projects, and, from now on, I’ll try to not let my own insecurities get in the way of my work.</p>
+            <p class="reflection ">I worked on the software that controls the arm’s motors and sensors, the drink machine’s firmware, the controller mapping, and the teleop dashboard. On the physical side of things, I also worked on the electrical wiring and set up the control box, and I lathed metal components used in fabrication. I learned about current draw, writing firmware in C++, proper version control etiquette, working with the Viam infrastructure, and how to properly operate a manual lathe. One of the challenges I faced was that I wasn’t nearly as communicative or proactive as I ought to have been. There were instances where I didn’t speak up when I was unsure or confused about a part of the project because it made me feel inadequate. That’s something that I’ll keep in mind for future projects, and, from now on, I’ll try to not let my own insecurities get in the way of my work.</p>
           </div>
         </div>
         <div class="card member">
@@ -269,7 +274,7 @@
           <div>
             <h3 class="name">Ophelia Lonzo</h3>
             <div class="role">Software</div>
-            <p class="reflection">I worked on a lot of different parts of the project but most of my time was spent on the software and the website. I learned a lot about mechanical design through helping with fabrication and assembly, and a lot about the importance of planning and candid communication in a large project such as this. I think the biggest challenge we faced in this project was communication, we were very often not on the same page about priorities and timeline which caused us to have a big time crunch at the end of the project. If I were to do this project again I would make sure we either lower the scope of the project, or make a very concrete timeline for the project and enforce deadlines. </p>
+            <p class="reflection">I worked on a lot of different parts of the project, but most of my time was spent on the software and the website. I learned a lot about mechanical design through helping with fabrication and assembly, and a lot about the importance of planning and candid communication in a large project such as this. I think the biggest challenge we faced in this project was communication. We were very often not on the same page about priorities and timeline, which caused us to have a big time crunch at the end of the project. If I were to do this project again, I would make sure we either lower the scope of the project or make a very concrete timeline for the project and enforce deadlines. </p>
           </div>
         </div>
         <div class="card member">
@@ -310,19 +315,40 @@
             <h3>System architecture diagram</h3>
             <p>The Gripper splits control across 3 boards. A Raspberry Pi 5 is the brain, taking input from the Xbox controller and the Viam dashboard, then sending commands over USB serial to 2 ESP32s. One ESP32 runs the arm and the other one runs the drink dispensers.</p>
             <p>The arm ESP32 controls 5 stepper motors through motor drivers and a servo for the claw. 2 steppers power the linear actuators for the shoulder and elbow, one turns the base, and 2 drive the wrist through the differential drive. The dispenser ESP32 controls a relay module that opens and closes drink valves.</p>
-            <p>Power is split similarly to the control. The shoulder and elbow run on AC power. The Raspberry Pi, the smaller motor drivers and the servo run on DC power.</p>
+            <p>All 5 stepper motors use the 24 V DC supply.</p>
             <div class="card figure"><img src="images/system-architecture.png" alt="System architecture diagram showing power, controllers, drivers, motors and outputs"></div>
             <h3>Wiring diagram</h3>
+            <p>The wiring has 3 main parts: the Raspberry Pi, the arm, and the drink dispenser. The Pi connects to both ESP32s and the Xbox controller over USB. The arm motors are controlled by the ESP32 through 2 signals, step and direction, with each driver powering its motor through 4 wires. The claw gets its signal from the arm ESP32 and has its own 6 V supply. Potentiometers on the shoulder and elbow joints tell the ESP32 where the joints are. One DC supply powers all 5 motor drivers. The e-stop cuts power from that supply, so it can stop the motors even if the software fails. The claw servo is on a separate supply, so the e-stop does not cut it. The dispenser ESP32 switches 3 relays, one for each drink. The valves run on 110 V AC through a fuse, and the relays keep that away from the low-voltage electronics.</p>
             <!-- Replace the ph-img div with an <img> when the wiring diagram is ready -->
             <div class="card figure"><div class="ph-img diagram"></div></div>
             <h3>Mechanical diagram</h3>
-            <!-- Replace the ph-img div with an <img> when the wiring diagram is ready -->
-            <div class="card figure"><div class="ph-img diagram"></div></div>
+            <p>Our mechanical design uses 5 stepper motors and 1 servo to drive the arm and claw. The right column shows how the arm stacks. Each section holds everything after it, meaning the weight near the claw is the most costly. The base works with a motor turning a small pinion inside a very large ring gear. The big gear reduction makes the turns slow and precise. For the shoulder and elbow, each motor turns a lead screw, which pushes and pulls a section of the arm. These joints carry a lot of the weight, so their design is very important, and the lead screws will hold their position even with the power off. In the wrist, both motors sit close to the elbow to keep weight away from the end of the arm. Each motor runs through a gearbox and a belt to the bevel gear differential. Turning the motors the same way pitches the wrist, and turning them opposite ways rotates it. The claw works with one servo turning a pinion between 2 racks, so the jaws close simultaneously and the cup stays centered between them.</p>
+            <div class="card figure"><img src="images/mechanical-architecture.png" alt="Mechanical architecture diagram showing how each motor drives its joint and how the arm sections stack"></div>
             <h3>Software diagram</h3>
-            <p>The Gripper’s software has three layers, user input, the Raspberry Pi, and the ESP32s. The Xbox controller and the Viam dashboard both connect through Viam, where the teleop control turns button presses and stick movements on the Xbox controller into commands for the arm and dispensers. The Raspberry Pi passes those commands to the ESP32s as short lines of text.</p>
+            <p>The Gripper’s software has three layers: user input, the Raspberry Pi, and the ESP32s. The Xbox controller and the Viam dashboard both connect through Viam, where the teleop control turns button presses and stick movements on the Xbox controller into commands for the arm and dispensers. The Raspberry Pi passes those commands to the ESP32s as short lines of text.</p>
             <p>Each ESP32 runs its own distinct main.cpp. The arm code handles motor timing, acceleration, position limits, and the math that controls both wrist motors. The arm’s potentiometers report their positions back to the Pi 20 times a second, giving the dashboard the live position readings.</p>
             <p>We designed the software to be able to stop when something goes wrong. The motors start disabled and joints stop moving if their commands cut out for a quarter of a second. If the dispenser hears nothing for a second, it closes every valve.</p>
             <div class="card figure"><img src="images/software-diagram.png" alt="Software diagram linking the ESP32s, Raspberry Pi 5, Viam cloud, Xbox controller and dashboard"></div>
+            <h3>Source code and dependencies</h3>
+            <p><a href="https://github.com/ChritiKalHex/the-gripper" target="_blank" rel="noopener" style="text-decoration:underline;">Full source code on GitHub</a></p>
+            <div class="card" style="padding:0; overflow-x:auto;">
+              <table class="deps">
+                <thead><tr><th>Dependency</th><th>Runs on</th><th>Used for</th></tr></thead>
+                <tbody>
+                  <tr><td>viam-sdk 0.85.2</td><td>Raspberry Pi</td><td>Viam connection</td></tr>
+                  <tr><td>pyserial</td><td>Raspberry Pi, laptop tools</td><td>USB serial</td></tr>
+                  <tr><td>typing-extensions</td><td>Raspberry Pi</td><td>Python typing</td></tr>
+                  <tr><td>opencv-python-headless, numpy</td><td>Raspberry Pi</td><td>Camera code (not used in the final version)</td></tr>
+                  <tr><td>PlatformIO, Arduino framework</td><td>ESP32s</td><td>Building and uploading firmware</td></tr>
+                  <tr><td>ESP32Servo</td><td>Arm ESP32</td><td>Claw servo</td></tr>
+                  <tr><td>ESP32Encoder</td><td>Arm ESP32</td><td>Base encoder</td></tr>
+                  <tr><td>@viamrobotics/sdk</td><td>Dashboard</td><td>Viam connection</td></tr>
+                  <tr><td>typescript-cookie</td><td>Dashboard</td><td>Reading the Viam login</td></tr>
+                  <tr><td>TypeScript, Vite</td><td>Dashboard</td><td>Building the web app</td></tr>
+                  <tr><td>pygame</td><td>Laptop tools</td><td>Reading the Xbox controller</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div class="design-section" id="design-2">
@@ -356,7 +382,7 @@
           <div class="design-section" id="design-5">
             <span class="tag">Mechanical design</span>
             <h2>Claw</h2>
-            <p>The claw is a parallel gripper driven by a single servo. The servo turns a central pinion gear between 2 racks, with one rack being attached to each jaw. When the pinion turns the racks slide in opposite directions so both jaws open and close together and stay centered on the object. The jaws have curved fingers shaped to wrap a cup, which helps to hold the cup securely without squeezing it very hard. The back of the claw has a round mounting plate that is attached to the wrist differential output. The whole claw is 3D printed to keep it cheap and light, as every bit of weight at the end of the arm adds lots of load to the joints behind it.</p>
+            <p>The claw is a parallel gripper driven by a single servo. The servo turns a central pinion gear between 2 racks, with one rack being attached to each jaw. When the pinion turns, the racks slide in opposite directions so both jaws open and close together and stay centered on the object. The jaws have curved fingers shaped to wrap a cup, which helps to hold the cup securely without squeezing it very hard. The back of the claw has a round mounting plate that is attached to the wrist differential output. The whole claw is 3D printed to keep it cheap and light, as every bit of weight at the end of the arm adds lots of load to the joints behind it.</p>
             <div class="card cad ">
               <img src="images/claw-1.png" alt="CAD model of the claw and its round mounting plate">
               <img src="images/claw-2.png" alt="Claw showing the pinion between two racks and the curved jaws">
@@ -376,23 +402,25 @@
               <div class="card">
                 <h3>Differential Drive</h3>
                 <p>Two stepper motors move the wrist through a set of bevel gears. When the side gears turn 
-                  the same way, the wrist pitches up and down. When they turn opposite ways, it rotates Both motors contribute to both motions, 
+                  the same way, the wrist pitches up and down. When they turn opposite ways, it rotates. Both motors contribute to both motions, 
                   and neither has to ride on the moving part of the wrist.</p>
               </div>
               <div class="card">
                 <h3>Wrist</h3>
-                <p>As the shoulder and elbow move, the cup tilts with them, so the wrist needs pitch to keep it level and rotate to line it up. 
+                <p>As the shoulder and elbow move, the cup tilts with them, so the wrist needs pitch to keep it level and rotation to line it up. 
                   We 3D printed the gears. Our wrist is based on <a href="https://doi.org/10.5281/zenodo.23287814" style="text-decoration:underline;">3DPDiffWrist by tiago</a> (CC BY-SA 4.0).</p>
               </div>
               <div class="card">
                 <h3>Claw Shape and Design</h3>
                 <p>The claw uses a rack and pinion driven by a single servo, so both sides close together and the cup stays centered. 
-                  We shaped the jaws to be curved to better hold a cup without excessive force, after trying flat jaws and finding we need a lot of force to keep the cup from slipping.</p>
+                  We shaped the jaws to be curved to better hold a cup without excessive force, after trying flat jaws and finding we needed a lot of force to keep the cup from slipping.</p>
               </div>
               <div class="card">
                 <h3>Dashboard</h3>
                 <p>We built a web dashboard with Viam so the arm can be run from a browser. 
                   It moves each joint, controls the claw, and shows live joint angles.</p>
+                <img src="images/dashboard.png" alt="Viam dashboard with a stop button, drink buttons, and controls for each joint" style="display:block; width:100%; max-width:420px; margin:14px auto 0; border-radius:12px;">
+                <p style="font-size:13px; text-align:center; margin:8px 0 0;">The Viam dashboard, shown in demo mode</p>
               </div>
               <div class="card">
                 <h3>Controller</h3>
@@ -421,15 +449,14 @@
           <span class="tag">October 20-23</span>
           <h3>Ideation</h3>
           <!-- TODO: add the silly early ideas once the team remembers them -->
-          <p>We started the project with the initial idea of a large robot arm controlled using your hand. After discussion with the teaching team and evaluation of skills and the amount of time we had we decided to scale back the size of the arm to about 3 feet maximum.</p>
-          <div class="tl-media">
+          <p>We started the project with the initial idea of a large robot arm controlled using your hand. After discussion with the teaching team and evaluation of skills and the amount of time we had, we decided to scale back the size of the arm to about 3 feet maximum.</p>
+          <div class="tl-media one">
             <img src="images/sketch-motors.jpg" alt="Notebook sketch of an arm with a motor at each joint, a turntable and a claw">
-            <div class="ph-img"></div><!-- Whiteboard photo -->
           </div>
         </div>
         <div class="card tl-item">
           <div class="badge">2</div>
-          <span class="tag">October 27th - 30th</span>
+          <span class="tag">October 27-30</span>
           <h3>Initial idea</h3>
           <p>Our initial MVP goal was to have a robot arm that was capable of making cotton candy. This would be an arm with two linear actuators and a claw that could rotate 360 degrees, working with a premade cotton candy machine. Our stretch goal for after this was an arm with a fully integrated rotating base that is capable of making a cup of tea.</p>
           <div class="tl-media">
@@ -443,28 +470,25 @@
           <div class="badge">3</div>
           <span class="tag">November 2-6</span>
           <h3>Created initial prototype</h3>
-          <p>We created a fiber board and wood prototype of the shoulder and elbow, driven by linear actuators and controller with a simple script that moved the joints by the number of steps inputted. THis prototype was created to decide if we wer going to continue with the linear actuators.</p>
+          <p>We created a fiberboard and wood prototype of the shoulder and elbow, driven by linear actuators and controlled with a simple script that moved the joints by the number of steps inputted. This prototype was created to decide if we were going to continue with the linear actuators.</p>
           <div class="tl-media three">
             <img src="images/prototype.jpg" alt="Fiberboard and wood prototype of the shoulder and elbow">
             <video controls muted playsinline preload="none" poster="images/prototype-elbow.jpg" aria-label="Video of the prototype elbow moving"><source src="images/prototype-elbow.mp4" type="video/mp4"></video>
             <video controls muted playsinline preload="none" poster="images/prototype-shoulder.jpg" aria-label="Video of the prototype shoulder lifting"><source src="images/prototype-shoulder.mp4" type="video/mp4"></video>
           </div>
-          <p>This prototype showed us that a lot of the concerns we had about the linear actuator design we true. The arm moved very slowly and would skip steps if driven quickly.</p>
+          <p>This prototype showed us that a lot of the concerns we had about the linear actuator design were true. The arm moved very slowly and would skip steps if driven quickly.</p>
         </div>
         <div class="card tl-item">
           <div class="badge">4</div>
           <span class="tag">November 9-18</span>
           <h3>Initial changes from prototype</h3>
-          <p>After our concerns with the linear actuators turned out to be true, we considered belt driven elbow for range of motion. After doing research into the cost of this route, we decided to keep linear actuator design for budget and time. We decided to add a differential drive for the wrist to try to make up for some of the short comings of the linear actuator design, and it would add a lot of range of motion, and would be able to move fairly fast. We also decided to use an xbox controller for our teleop control, as it was a simple and familiar way to control it.</p>
-          <div class="tl-media one">
-            <div class="ph-img"></div><!-- Table: cost and estimated time of switching to DC -->
-          </div>
+          <p>After our concerns with the linear actuators turned out to be true, we considered a belt-driven elbow for range of motion. After doing research into the cost of this route, we decided to keep the linear actuator design for budget and time. We decided to add a differential drive for the wrist to try to make up for some of the shortcomings of the linear actuator design, and it would add a lot of range of motion and would be able to move fairly fast. We also decided to use an Xbox controller for our teleop control, as it was a simple and familiar way to control it.</p>
         </div>
         <div class="card tl-item">
           <div class="badge">5</div>
           <span class="tag">November 19 - December 2</span>
           <h3>Goal pivot</h3>
-          <p>After the changes in design, we relaized that our design at this point was much more tailored to our final design than our MVP, so much so that it would barely be able to complete our MVP task. After discussing this we decided to simply our timeline into one goal, making drinks. We decided on this task as our linear actuator design was much more suited to holding something heavy and moving it slowly, exactly what is necessary for moving a cup full of liquid. We decided to create a separate device that dispenses different liquids using solenoids. This made the task we were design around much more concrete and simple, and gave more justification for using linear actuators.</p>
+          <p>After the changes in design, we realized that our design at this point was much more tailored to our final design than our MVP, so much so that it would barely be able to complete our MVP task. After discussing this, we decided to simplify our timeline into one goal: making drinks. We decided on this task as our linear actuator design was much more suited to holding something heavy and moving it slowly, exactly what is necessary for moving a cup full of liquid. We decided to create a separate device that dispenses different liquids using solenoids. This made the task we were designing around much more concrete and simple, and gave more justification for using linear actuators.</p>
         </div>
         <div class="card tl-item">
           <div class="badge">6</div>
@@ -487,7 +511,7 @@
           <div class="badge">8</div>
           <span class="tag">December 17</span>
           <h3>Final design</h3>
-          <p>The final design ended up only semi-functional. The base, shoulder, and elbow worked great, but the forearm and claw had wiring issues that kept them from working properly. The wrist could only pitch in one direction, because only one of its two motors was properly wired. The arm was controlled with both the Xbox controller and the dashboard, and had an emergency stop button. Unfortunately, the arm was not able to complete its task, but with a little more time we think we could have fixed the wiring and gotten it fully working.</p>
+          <p>The final design ended up only semi-functional. The base, shoulder, and elbow worked great, but the forearm and claw had wiring issues that kept them from working properly. The wrist could pitch in both directions, but only one of its two motors was properly wired. The arm was controlled with both the Xbox controller and the dashboard, and had an emergency stop button. Unfortunately, the arm was not able to complete its task, but with a little more time we think we could have fixed the wiring and gotten it fully working.</p>
           <div class="tl-media three">
             <img src="images/final-arm.jpg" alt="The assembled arm">
             <video controls muted playsinline preload="none" poster="images/wrist-motion.jpg" aria-label="Video of the assembled arm moving its wrist"><source src="images/wrist-motion.mp4" type="video/mp4"></video>
@@ -514,9 +538,9 @@
               <tr><td><a href="https://a.co/d/0dReuvga" target="_blank" rel="noopener">TB6600 stepper motor drivers</a></td><td>2</td><td>$16.67</td><td>Class-funded</td></tr>
               <tr><td><a href="https://a.co/d/0fa7U2Vw" target="_blank" rel="noopener">PLA filament</a></td><td>2 kg</td><td>$28.00</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://www.omc-stepperonline.com/nema-23-stepper-motor-2-4nm-339-79oz-in-4a-57x57x82mm-8mm-shaft-4-wires-23hs32-4004s" target="_blank" rel="noopener">StepperOnline 23HS32-4004S NEMA 23 stepper motor (shoulder)</a></td><td>1</td><td>$26.00</td><td>Borrowed</td></tr>
-              <tr><td>ESP32-S3 development board set</td><td>1 set</td><td>$20.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://a.co/d/0dvaOV9X" target="_blank" rel="noopener">ESP32-S3 development board set</a></td><td>1 set</td><td>$20.00</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://www.speedymetals.com/p-2406-18-6061-t651-aluminum-plate.aspx" target="_blank" rel="noopener">Aluminum, about 1 sq ft (priced as 12 × 12 × 1/8 in 6061)</a></td><td>1</td><td>$29.22 est.</td><td>Borrowed</td></tr>
-              <tr><td>Hex shaft</td><td></td><td>$5.00</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://andymark.com/products/1-2-in-steel-hex-shaft-stock" target="_blank" rel="noopener">Hex shaft</a></td><td></td><td>$5.00</td><td>Borrowed</td></tr>
               <tr><td><a href="https://www.amazon.com/dp/B0D9L8DL1L" target="_blank" rel="noopener">Electrical slip ring, 12.5 mm, 300 RPM, 6 wires, 2 A</a></td><td>1</td><td>$10.00</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://www.amazon.com/dp/B0F4XQ3YKV" target="_blank" rel="noopener">MF148ZZ flanged ball bearings</a></td><td>20</td><td>$10.00</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://www.amazon.com/dp/B0DP9DZVG1" target="_blank" rel="noopener">Snap rings kit</a></td><td>330 pcs</td><td>$6.00</td><td>Team-supplied</td></tr>
@@ -546,19 +570,23 @@
               <tr><td><a href="https://www.amazon.com/dp/B0DPKHYY1T" target="_blank" rel="noopener">HPMN DC power supply, 24 V, 20 A, 480 W</a></td><td>1</td><td>$24.99</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://contactordepot.com/products/sc-mushroom-pushbutton-stayput-1red-w-single-station-box" target="_blank" rel="noopener">Emergency stop button</a></td><td>1</td><td>$14.45 est.</td><td>Borrowed</td></tr>
               <tr><td><a href="https://www.ebay.com/itm/187891693975" target="_blank" rel="noopener">Timing belts, forearm</a></td><td>2</td><td>$17.12 est.</td><td>Team-supplied</td></tr>
-              <tr><td><a href="https://www.amazon.com/dp/B076C25CDW" target="_blank" rel="noopener">Push-fit fittings for dispenser, 1/4"</a></td><td></td><td>TBD</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B076C25CDW" target="_blank" rel="noopener">Push-fit fittings for dispenser, 1/4"</a></td><td>1 pack</td><td>$13.29 est.</td><td>Team-supplied</td></tr>
               <tr><td><a href="https://www.woodcraft.com/products/woodcraft-woodshop-baltic-birch-plywood" target="_blank" rel="noopener">Plywood and lumber</a></td><td></td><td>$14.99 est.</td><td>Borrowed</td></tr>
               <tr><td><a href="https://www.homedepot.com/b/Building-Materials-Glass-Plastic-Sheets-Acrylic-Sheets/12-24/Clear/N-5yc1vZc9x2Z1z1b0kbZ1z1dii4" target="_blank" rel="noopener">Acrylic sheet for dispenser, 12 × 12 × 1/4 in</a></td><td>1</td><td>$15.99 est.</td><td>Borrowed</td></tr>
               <tr><td><a href="https://www.microsoft.com/en-us/d/xbox-wireless-controller/8xn59crbsqgz" target="_blank" rel="noopener">Xbox controller</a></td><td>1</td><td>$64.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.waveshare.com/psu-27w-usb-c-b.htm?sku=27775" target="_blank" rel="noopener">Raspberry Pi power supply, USB-C, 5 V 5 A (PSU-27W-USB-C-US-B)</a></td><td>1</td><td>$6.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.hiwonder.com/products/power-adapter-6v-5a" target="_blank" rel="noopener">Claw servo power supply, 6 V 5 A</a></td><td>1</td><td>$7.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.jameco.com/z/IEC-GS-1-100-Adam-Technologies-Power-Entry-Module-C14-Unfiltered-Male-3-Position-250VAC-15A-Switch-Fused-for-1mm-Panel-Thickness_2095525.html" target="_blank" rel="noopener">AC inlet with fuse holder for dispenser (IEC-GS-1-100)</a></td><td>1</td><td>$5.19 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://a.co/d/0dReuvga" target="_blank" rel="noopener">TB6600 stepper motor driver (spare, not on the final robot)</a></td><td>1</td><td>$8.33</td><td>Class-funded</td></tr>
             </tbody>
           </table>
         </div>
         <div class="card total-card">
           <p>Class funds spent</p>
           <div class="big">$110.49</div>
-          <p>Team members supplied another $356.11 in parts at their own expense, and $415.61 in parts was borrowed.</p>
-          <p>Value of the parts on the final robot: $860.88.</p>
-          <p>Costs marked "est." are listing prices for the same or a similar part. TBD items are not included.</p>
+          <p>Team members supplied another $369.40 in parts at their own expense, and $435.78 in parts was borrowed.</p>
+          <p>Value of the parts on the final robot: $894.34.</p>
+          <p>Costs marked "est." are listing prices for the same or a similar part.</p>
         </div>
       </div>
     </div>
@@ -577,8 +605,8 @@
       <div class="learn-grid">
         <div class="card learn"><span class="n">01</span><h3>Prototype the hardest part first</h3><p>We had concerns about the linear actuator design from the start, so we started by prototyping that part. We built a very simple fiberboard version of the shoulder and elbow to test this design. It confirmed our concerns about speed and skipped steps. Finding this out early let us plan for these shortcomings of the finished product.</p></div>
         <div class="card learn"><span class="n">02</span><h3>Pick a goal that fits the design</h3><p>We started out making cotton candy, but the more we designed, the more we moved away from this task. Switching to making drinks instead turned the design’s biggest flaw into a good fit, as a cup full of liquid needs to be moved slowly anyway. Having one goal also helped us to make design decisions more effectively.</p></div>
-        <div class="card learn"><span class="n">03</span><h3>Scope is important</h3><p>We started with the idea for a 5-foot hand-controlled arm, and ended up at a 3-foot arm controlled by an Xbox controller. Cutting stuff was hard but let us focus on other things that were more important. Budget and time were our two biggest factors in our design.</p></div>
-        <div class="card learn"><span class="n">04</span><h3>Plan for things to break</h3><p>A 3-foot moving arm can be very dangerous if something fails, so we built the software to stop everything if commands are cut out. We learned to think about what would happen if something failed because we were working on something so large.</p></div>
+        <div class="card learn"><span class="n">03</span><h3>Scope is important</h3><p>We started with the idea for a 5-foot hand-controlled arm, and ended up at a 3-foot arm controlled by an Xbox controller. Cutting stuff was hard but let us focus on other things that were more important. Budget and time were the two biggest factors in our design.</p></div>
+        <div class="card learn"><span class="n">04</span><h3>Plan for things to break</h3><p>A 3-foot moving arm can be very dangerous if something fails, so we built the software to stop everything if commands cut out. We learned to think about what would happen if something failed because we were working on something so large.</p></div>
       </div>
     </div>
   </section>

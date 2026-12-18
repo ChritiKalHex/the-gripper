@@ -5,9 +5,9 @@
 | 1 | TB6600 stepper motor drivers | Electrical | 2 | Purchased | $16.67 | [Link](https://a.co/d/0dReuvga) |
 | 2 | PLA filament | Mechanical | 2 kg | Team-supplied | $28.00 | [Link](https://a.co/d/0fa7U2Vw) |
 | 3 | StepperOnline 23HS32-4004S NEMA 23 stepper motor (shoulder) | Mechanical | 1 | Borrowed | $26.00 | [Link](https://www.omc-stepperonline.com/nema-23-stepper-motor-2-4nm-339-79oz-in-4a-57x57x82mm-8mm-shaft-4-wires-23hs32-4004s) |
-| 4 | ESP32-S3 development board set | Electrical | 1 set | Team-supplied | $20.00 |  |
+| 4 | ESP32-S3 development board set | Electrical | 1 set | Team-supplied | $20.00 | [Link](https://a.co/d/0dvaOV9X) |
 | 5 | Aluminum, about 1 sq ft (priced as 12 × 12 × 1/8 in 6061) | Mechanical | 1 | Borrowed | $29.22 est. | [Link](https://www.speedymetals.com/p-2406-18-6061-t651-aluminum-plate.aspx) |
-| 6 | Hex shaft | Mechanical |  | Borrowed | $5.00 |  |
+| 6 | Hex shaft | Mechanical |  | Borrowed | $5.00 | [Link](https://andymark.com/products/1-2-in-steel-hex-shaft-stock) |
 | 7 | Electrical slip ring, 12.5 mm, 300 RPM, 6 wires, 2 A | Electrical | 1 | Team-supplied | $10.00 | [Link](https://www.amazon.com/dp/B0D9L8DL1L) |
 | 8 | MF148ZZ flanged ball bearings | Mechanical | 20 | Team-supplied | $10.00 | [Link](https://www.amazon.com/dp/B0F4XQ3YKV) |
 | 9 | Snap rings kit | Mechanical | 330 pcs | Team-supplied | $6.00 | [Link](https://www.amazon.com/dp/B0DP9DZVG1) |
@@ -37,17 +37,22 @@
 | 33 | HPMN DC power supply, 24 V, 20 A, 480 W | Electrical | 1 | Team-supplied | $24.99 | [Link](https://www.amazon.com/dp/B0DPKHYY1T) |
 | 34 | Emergency stop button | Electrical | 1 | Borrowed | $14.45 est. | [Link](https://contactordepot.com/products/sc-mushroom-pushbutton-stayput-1red-w-single-station-box) |
 | 35 | Timing belts, forearm | Mechanical | 2 | Team-supplied | $17.12 est. | [Link](https://www.ebay.com/itm/187891693975) |
-| 36 | Push-fit fittings for dispenser, 1/4" | Mechanical |  | Team-supplied | TBD | [Link](https://www.amazon.com/dp/B076C25CDW) |
+| 36 | Push-fit fittings for dispenser, 1/4" | Mechanical | 1 pack | Team-supplied | $13.29 est. | [Link](https://www.amazon.com/dp/B076C25CDW) |
 | 37 | Plywood and lumber | Mechanical |  | Borrowed | $14.99 est. | [Link](https://www.woodcraft.com/products/woodcraft-woodshop-baltic-birch-plywood) |
 | 38 | Acrylic sheet for dispenser, 12 × 12 × 1/4 in | Mechanical | 1 | Borrowed | $15.99 est. | [Link](https://www.homedepot.com/b/Building-Materials-Glass-Plastic-Sheets-Acrylic-Sheets/12-24/Clear/N-5yc1vZc9x2Z1z1b0kbZ1z1dii4) |
 | 39 | Xbox controller | Electrical | 1 | Borrowed | $64.99 est. | [Link](https://www.microsoft.com/en-us/d/xbox-wireless-controller/8xn59crbsqgz) |
+| 40 | Raspberry Pi power supply, USB-C, 5 V 5 A (PSU-27W-USB-C-US-B) | Electrical | 1 | Borrowed | $6.99 est. | [Link](https://www.waveshare.com/psu-27w-usb-c-b.htm?sku=27775) |
+| 41 | Claw servo power supply, 6 V 5 A | Electrical | 1 | Borrowed | $7.99 est. | [Link](https://www.hiwonder.com/products/power-adapter-6v-5a) |
+| 42 | AC inlet with fuse holder for dispenser (IEC-GS-1-100) | Electrical | 1 | Borrowed | $5.19 est. | [Link](https://www.jameco.com/z/IEC-GS-1-100-Adam-Technologies-Power-Entry-Module-C14-Unfiltered-Male-3-Position-250VAC-15A-Switch-Fused-for-1mm-Panel-Thickness_2095525.html) |
+| 43 | TB6600 stepper motor driver (spare, not on the final robot) | Electrical | 1 | Purchased | $8.33 | [Link](https://a.co/d/0dReuvga) |
 
 ## Cost Summary
 
 | Parts on the final robot | Cost |
 |--------|-----:|
 | Purchased (class-funded) | $102.16 |
-| Team-supplied | $343.11 |
-| Borrowed | $415.61 |
-| **Project value** | **$860.88** |
+| Team-supplied | $356.40 |
+| Borrowed | $435.78 |
+| **Project value** | **$894.34** |
 
+Total class funds spent, including the spare motor driver: $110.49
