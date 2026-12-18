@@ -125,6 +125,7 @@
   .tl-media.three img, .tl-media.three video { aspect-ratio: 3 / 4; object-fit: cover; }
   .photo { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
   .photo-grid .photo { aspect-ratio: 1; }
+  .hero .hero-photo { aspect-ratio: 1; height: auto; }
   @media (max-width: 820px) { .timeline { padding-left: 44px; } .tl-item .badge { left: -44px; } .tl-media, .tl-media.three { grid-template-columns: 1fr; } }
 
   /* ---------- Budget ---------- */
@@ -136,6 +137,8 @@
   tbody tr:nth-child(even) td { background: #f8fafc; }
   .total-card { background: var(--accent); color: #fff; }
   .total-card p, .total-card .ph-text { color: rgba(255,255,255,.75); }
+  td a { text-decoration: underline; }
+  td:nth-child(n+2) { white-space: nowrap; }
   .total-card .big { font-family: var(--head); font-size: 40px; font-weight: 700; }
 
   /* ---------- Learnings: numbered 2-col cards ---------- */
@@ -198,32 +201,32 @@
     <div class="container">
       <div class="hero">
         <div>
-          <span class="tag ph-text"></span>
-          <h1 class="ph-text">The Gripper</h1>
-          <p class="ph-text">The Gripper is a 6-degree-of-freedom robot arm that mixes 
+          <span class="tag">PIE Final Project</span>
+          <h1>The Gripper</h1>
+          <p>The Gripper is a 5-degree-of-freedom robot arm with a claw, designed to mix 
             drinks by carrying a cup between dispensers. Linear actuators drive the shoulder and elbow, 
-            a differential drive gives the wrist both yaw movement and rotation, and a rack-and-pinion 
+            a differential drive gives the wrist both pitch and rotation, and a rack-and-pinion 
             claw grips the cup. It's controlled with an Xbox controller and a dashboard, with an e-stop and pause for safety.</p>
           <a href="#design" class="btn">The Design</a><a href="#team" class="btn ghost">The Team</a>
         </div>
-        <div class="ph-img"></div>
+        <img class="photo hero-photo" src="images/final-arm.jpg" alt="The assembled Gripper arm on a workbench">
       </div>
 
     <div class="stats">
       <div class="card stat"><div class="big">6</div><p>Motors moving the base, shoulder, elbow, wrist, and claw</p></div>
       <div class="card stat"><div class="big">3</div><p>Onboard computers running the arm and dispensers</p></div>
-      <div class="card stat"><div class="big">PLACEHOLDER</div><p>Spent on parts, plus PLACEHOLDER in borrowed hardware</p></div>
+      <div class="card stat"><div class="big">$110</div><p>Of class funds spent, plus $356 in team-supplied parts and $416 in borrowed parts</p></div>
     </div>
 
-      <h2 class="ph-text">Gallery</h2>
+      <h2>Gallery</h2>
       <div class="bento">
         <img class="photo tall wide" src="images/prototype-demo.jpg" alt="Two team members with the working prototype arm">
         <img class="photo" src="images/sketch-linear-actuators.jpg" alt="Early sketch of the arm">
         <img class="photo tall" src="images/prototype-shoulder.jpg" alt="Prototype arm raised at the shoulder">
         <img class="photo" style="object-fit:contain;background:#fff" src="images/early-arm-cad.jpg" alt="Early CAD model of the arm">
-        <div class="ph-img wide"></div>
-        <div class="ph-img"></div>
-        <div class="ph-img"></div>
+        <img class="photo wide" src="images/forearm-closeup.jpg" alt="Forearm with both wrist motors, gearboxes and belts">
+        <img class="photo" src="images/claw-mounted.jpg" alt="Claw mounted on the wrist">
+        <img class="photo" src="images/base-assembly.jpg" alt="Rotating base and shoulder during assembly">
       </div>
     </div>
   </section>
@@ -250,15 +253,15 @@
           <div>
             <h3>Venkata Sai Smaran Vallabhaneni</h3>
             <div class="role">Software</div>
-            <p class="reflection ph-text">Reflection text.</p>
+            <p class="reflection">I worked alongside with Christ-Ismael on the software that controls the arm firmware and teleop dashboard. I learned more about how to program and manage low-level firmware, stepper motors, ranges of motion, and how mechanical design could end up dictating specifics in the code. A challenge I had to deal with was with having to manage PIE work alongside my other commitments, along with my initial confusion with how stepper motors are supposed to work. In the future, if I were to do something similar or plan to do something like this, I would probably modify my schedule (more ideally remove some commitments) to work more on the fewer tasks better, and while I think the final PIE result is acceptable, it could have been better if I actually understood how time worked.</p>
           </div>
         </div>
         <div class="card member">
           <img class="photo" src ="images/christ-ismael.jpg" alt="Christ-Ismael Kone headshot">
           <div>
-            <h3 class="ph-text">Christ-Ismael Kone</h3>
-            <div class="role ph-text">Software/Electrical</div>
-            <p class="reflection ">I worked on the software that controls the arm’s motors and sensors, the drink machine’s firmware, the controller mapping, and the teleop dashboard. On the physical side of things, I also worked on the electrical wiring and set up the control box, and I lathed metal components used in fabrication. I learned about current draw, writing firmware in C++, proper version control etiquette, working with the VIAM infrastructure, and how to properly operate a manual lathe. One of the challenges I faced was that I wasn’t nearly as communicative or proactive as I had ought to have been. There were instances where I didn’t speak up when I was unsure or confused about a part of the project because it made me feel inadequate. That’s something that I’ll keep in mind for future projects, and, from now on, I’ll try to not let my own insecurities get in the way of my work./p>
+            <h3>Christ-Ismael Kone</h3>
+            <div class="role">Software/Electrical</div>
+            <p class="reflection ">I worked on the software that controls the arm’s motors and sensors, the drink machine’s firmware, the controller mapping, and the teleop dashboard. On the physical side of things, I also worked on the electrical wiring and set up the control box, and I lathed metal components used in fabrication. I learned about current draw, writing firmware in C++, proper version control etiquette, working with the VIAM infrastructure, and how to properly operate a manual lathe. One of the challenges I faced was that I wasn’t nearly as communicative or proactive as I had ought to have been. There were instances where I didn’t speak up when I was unsure or confused about a part of the project because it made me feel inadequate. That’s something that I’ll keep in mind for future projects, and, from now on, I’ll try to not let my own insecurities get in the way of my work.</p>
           </div>
         </div>
         <div class="card member">
@@ -266,7 +269,7 @@
           <div>
             <h3 class="name">Ophelia Lonzo</h3>
             <div class="role">Software</div>
-            <p class="reflection ph-text">Reflection text.</p>
+            <p class="reflection">I worked on a lot of different parts of the project but most of my time was spent on the software and the website. I learned a lot about mechanical design through helping with fabrication and assembly, and a lot about the importance of planning and candid communication in a large project such as this. I think the biggest challenge we faced in this project was communication, we were very often not on the same page about priorities and timeline which caused us to have a big time crunch at the end of the project. If I were to do this project again I would make sure we either lower the scope of the project, or make a very concrete timeline for the project and enforce deadlines. </p>
           </div>
         </div>
         <div class="card member">
@@ -325,7 +328,7 @@
           <div class="design-section" id="design-2">
             <span class="tag">Mechanical design</span>
             <h2>Forearm</h2>
-            <p>The forearm contains the wrist and drives it with a differential drive. 2 NEMA 17 stepper motors sit in the bottom of the forearm, near the elbow, running through a 2-stage HPR42 planetary gearbox for torque. Each gearbox then turns a pulley, and timing belts carry that motion up the length of the forearm to a bevel gear differential at the wrist. When both motors turn the same direction, the wrist pitches up and down. When the motors turn in opposite directions, the wrist rotates. Putting the motors at the bottom instead of at the wrist keeps weight away from the end of the arm, reducing load on the elbow and shoulder linear actuators. The design also includes belt tensioners on each belt so the belts don’t skip teeth. The structure of the forearm is 2 side plates held apart by support bars. The plates have lightening cutouts.</p>
+            <p>The forearm contains the wrist and drives it with a differential drive. 2 NEMA 23 stepper motors sit in the bottom of the forearm, near the elbow, running through a 2-stage HPR42 planetary gearbox for torque. Each gearbox then turns a pulley, and timing belts carry that motion up the length of the forearm to a bevel gear differential at the wrist. When both motors turn the same direction, the wrist pitches up and down. When the motors turn in opposite directions, the wrist rotates. Putting the motors at the bottom instead of at the wrist keeps weight away from the end of the arm, reducing load on the elbow and shoulder linear actuators. The design also includes belt tensioners on each belt so the belts don’t skip teeth. The structure of the forearm is 2 side plates held apart by support bars. The plates have lightening cutouts.</p>
             <div class="card cad three">
               <img src="images/forearm-1.png" alt="CAD model of the forearm with both side plates">
               <img src="images/forearm-2.png" alt="CAD model of the forearm with a side plate hidden to show the belts and pulleys">
@@ -467,21 +470,28 @@
           <div class="badge">6</div>
           <span class="tag">December 2-7</span>
           <h3>Software Design Pivot</h3>
-          <p>Shortly after our pivot, we also added to our control system. We decided we had to many moving parts to only use a xbox controller to control the arm, so we created a dashboard that can control not only the movements of the arm, but also how fast it moves and the dispensing of the liquids.</p>
+          <p>Shortly after our pivot, we also added to our control system. We decided we had too many moving parts to only use an Xbox controller to control the arm, so we created a dashboard that can control not only the movements of the arm, but also how fast it moves and the dispensing of the liquids.</p>
         </div>
         <div class="card tl-item">
           <div class="badge">7</div>
           <span class="tag">November 30 - December 15</span>
           <h3>Fabrication</h3>
-          <div class="tl-media one">
-            <div class="ph-img"></div>
+          <p>We started fabrication planning to make the whole structure out of metal, but we couldn’t use the water jet because of the cost, so we pivoted to wood. We cut all of the big parts out of plywood on the laser cutter. We made the linear actuator brackets out of aluminum using the plasma cutter, and lathed shafts for the joints. We built the base first, then the shoulder, and then assembled the claw. After that, we mounted the control box and power supply. The forearm took a while to assemble, so we did not have enough time to finish the drink dispenser. We were in a pretty bad time crunch, so a lot of the fabrication was rushed, which caused some issues in the final design.</p>
+          <div class="tl-media three">
+            <img src="images/base-assembly.jpg" alt="Rotating base and shoulder during assembly">
+            <img src="images/forearm-assembly.jpg" alt="Assembling the forearm">
+            <img src="images/team-assembly.jpg" alt="Team members wiring and assembling the arm">
           </div>
         </div>
         <div class="card tl-item">
           <div class="badge">8</div>
+          <span class="tag">December 17</span>
           <h3>Final design</h3>
-          <div class="tl-media one">
-            <div class="ph-img"></div>
+          <p>The final design ended up only semi-functional. The base, shoulder, and elbow worked great, but the forearm and claw had wiring issues that kept them from working properly. The wrist could only pitch in one direction, because only one of its two motors was properly wired. The arm was controlled with both the Xbox controller and the dashboard, and had an emergency stop button. Unfortunately, the arm was not able to complete its task, but with a little more time we think we could have fixed the wiring and gotten it fully working.</p>
+          <div class="tl-media three">
+            <img src="images/final-arm.jpg" alt="The assembled arm">
+            <video controls muted playsinline preload="none" poster="images/wrist-motion.jpg" aria-label="Video of the assembled arm moving its wrist"><source src="images/wrist-motion.mp4" type="video/mp4"></video>
+            <img src="images/claw-mounted.jpg" alt="Claw mounted on the wrist">
           </div>
         </div>
       </div>
@@ -493,27 +503,62 @@
     <div class="container">
       <div class="page-head">
         <div class="idx">04</div>
-        <div><h1>Budget</h1><div class="sub ph-text">Subtitle</div></div>
+        <div><h1>Budget</h1><div class="sub">What it cost and where the parts came from</div></div>
       </div>
 
       <div class="budget-layout">
-        <div class="card" style="padding:0; overflow:hidden;">
+        <div class="card" style="padding:0; overflow-x:auto; min-width:0;">
           <table>
-            <thead><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Source</th></tr></thead>
+            <thead><tr><th>Item</th><th>Qty</th><th>Cost</th><th>Source</th></tr></thead>
             <tbody>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td><a href="https://a.co/d/0dReuvga" target="_blank" rel="noopener">TB6600 stepper motor drivers</a></td><td>2</td><td>$16.67</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://a.co/d/0fa7U2Vw" target="_blank" rel="noopener">PLA filament</a></td><td>2 kg</td><td>$28.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.omc-stepperonline.com/nema-23-stepper-motor-2-4nm-339-79oz-in-4a-57x57x82mm-8mm-shaft-4-wires-23hs32-4004s" target="_blank" rel="noopener">StepperOnline 23HS32-4004S NEMA 23 stepper motor (shoulder)</a></td><td>1</td><td>$26.00</td><td>Borrowed</td></tr>
+              <tr><td>ESP32-S3 development board set</td><td>1 set</td><td>$20.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.speedymetals.com/p-2406-18-6061-t651-aluminum-plate.aspx" target="_blank" rel="noopener">Aluminum, about 1 sq ft (priced as 12 × 12 × 1/8 in 6061)</a></td><td>1</td><td>$29.22 est.</td><td>Borrowed</td></tr>
+              <tr><td>Hex shaft</td><td></td><td>$5.00</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0D9L8DL1L" target="_blank" rel="noopener">Electrical slip ring, 12.5 mm, 300 RPM, 6 wires, 2 A</a></td><td>1</td><td>$10.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0F4XQ3YKV" target="_blank" rel="noopener">MF148ZZ flanged ball bearings</a></td><td>20</td><td>$10.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0DP9DZVG1" target="_blank" rel="noopener">Snap rings kit</a></td><td>330 pcs</td><td>$6.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B095W2S1J5" target="_blank" rel="noopener">TAILONZ 1/4" NPT 110 VAC solenoid valve, 2-position 3-way (3V210-08)</a></td><td>1</td><td>$13.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0GPX3VB7J" target="_blank" rel="noopener">M4 hex standoffs, screws &amp; nuts</a></td><td>1 kit</td><td>$33.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.omc-stepperonline.com/mgl-series-planetary-gearbox-gear-ratio-20-1-backlash-45arc-min-for-5mm-shaft-standard-nema-17-stepper-motor-mgl17-g20" target="_blank" rel="noopener">StepperOnline MGL17-G20 planetary gearboxes, 20:1, 42 mm (forearm)</a></td><td>2</td><td>$63.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://a.co/d/0bipzd9w" target="_blank" rel="noopener">8 mm bore shaft collars, nickel-plated steel (12-pack)</a></td><td>2 packs</td><td>$18.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://a.co/d/04npkATL" target="_blank" rel="noopener">F688ZZ flanged ball bearing</a></td><td></td><td>$9.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://a.co/d/0bvkRZWz" target="_blank" rel="noopener">Uxcell F8-14M thrust ball bearings</a></td><td>4</td><td>$6.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://a.co/d/045Af9Hg" target="_blank" rel="noopener">NOYITO rotation angle sensor, 10K pot, analog output (SV01A103AEA01R00)</a></td><td>2</td><td>$4.00</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B07YQKF45Q" target="_blank" rel="noopener">Main power slip ring</a></td><td>1</td><td>$24.49</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://a.co/d/0dReuvga" target="_blank" rel="noopener">TB6600 stepper motor drivers, second order</a></td><td>3</td><td>$25.00</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B07R2F97T9" target="_blank" rel="noopener">Drink maker tubing</a></td><td></td><td>$14.00</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://a.co/d/0a70y9Yq" target="_blank" rel="noopener">Uxcell 6706-2RS deep groove ball bearings, 30 × 37 × 4 mm, double sealed</a></td><td>2</td><td>$9.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0DTSXJH67" target="_blank" rel="noopener">PATIKIL 37 mm ID internal retaining rings / E-clips</a></td><td>10</td><td>$6.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0F6X7HGWY" target="_blank" rel="noopener">Uxcell F8-14M thrust ball bearings, 8 × 14 × 4 mm, second order</a></td><td>8</td><td>$9.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0DZ6JPG4C" target="_blank" rel="noopener">IP67 waterproof junction box with mounting plate, 280 × 190 × 130 mm</a></td><td>1</td><td>$16.00</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://a.co/d/04sQ5AS8" target="_blank" rel="noopener">TUOFENG 22 AWG solid wire kit, 6 colors × 30 ft</a></td><td>1 kit</td><td>$16.00</td><td>Class-funded</td></tr>
+              <tr><td><a href="https://a.co/d/0e9K1ddq" target="_blank" rel="noopener">Taidacent slip ring, 3 wires, 15 A, 22 mm diameter</a></td><td>1</td><td>$30.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0CK2FCG1K" target="_blank" rel="noopener">Raspberry Pi 5 (8 GB)</a></td><td>1</td><td>$60.00</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.zyltech.com/store/lead-screws-rods-and-rails/lead-screws-acme-1-2-10/" target="_blank" rel="noopener">Lead screws with nuts, 1/2-10 ACME (linear actuators)</a></td><td>2</td><td>$29.90 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.omc-stepperonline.com/3pcs-e-series-nema-23-stepper-motor-bipolar-1-8deg-1-26-nm-178-04oz-in-2-8a-57x57x56mm-4-wires-3-23he22-2804s" target="_blank" rel="noopener">StepperOnline E Series 2.8 A NEMA 23 stepper motors, 3-pack (elbow and wrist)</a></td><td>3</td><td>$31.00</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.dougdeals.com/superior-m092-fd-302-slo-syn-synchronous-stepping-motor-dc-steps-200-rev-1-65v/" target="_blank" rel="noopener">Superior Electric SLO-SYN M092-FD448E stepper motor (rotating base)</a></td><td>1</td><td>$49.29 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="http://www.aliexpress.com/item/Gws-servo-double-bearing-large-servo-mg-s689-2bb-30kg-large-torque-160g/1412686861.html" target="_blank" rel="noopener">GWS S689-2BB/MG/JR giant servo (claw)</a></td><td>1</td><td>$55.79 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B095W2S1J5" target="_blank" rel="noopener">Additional 3V210-08 solenoid valves</a></td><td>2</td><td>$26.00 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://us.elegoo.com/products/elegoo-8-channel-relay-module-kit" target="_blank" rel="noopener">8-channel relay module for dispenser valves</a></td><td>1</td><td>$9.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B0DPKHYY1T" target="_blank" rel="noopener">HPMN DC power supply, 24 V, 20 A, 480 W</a></td><td>1</td><td>$24.99</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://contactordepot.com/products/sc-mushroom-pushbutton-stayput-1red-w-single-station-box" target="_blank" rel="noopener">Emergency stop button</a></td><td>1</td><td>$14.45 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.ebay.com/itm/187891693975" target="_blank" rel="noopener">Timing belts, forearm</a></td><td>2</td><td>$17.12 est.</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.amazon.com/dp/B076C25CDW" target="_blank" rel="noopener">Push-fit fittings for dispenser, 1/4"</a></td><td></td><td>TBD</td><td>Team-supplied</td></tr>
+              <tr><td><a href="https://www.woodcraft.com/products/woodcraft-woodshop-baltic-birch-plywood" target="_blank" rel="noopener">Plywood and lumber</a></td><td></td><td>$14.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.homedepot.com/b/Building-Materials-Glass-Plastic-Sheets-Acrylic-Sheets/12-24/Clear/N-5yc1vZc9x2Z1z1b0kbZ1z1dii4" target="_blank" rel="noopener">Acrylic sheet for dispenser, 12 × 12 × 1/4 in</a></td><td>1</td><td>$15.99 est.</td><td>Borrowed</td></tr>
+              <tr><td><a href="https://www.microsoft.com/en-us/d/xbox-wireless-controller/8xn59crbsqgz" target="_blank" rel="noopener">Xbox controller</a></td><td>1</td><td>$64.99 est.</td><td>Borrowed</td></tr>
             </tbody>
           </table>
         </div>
         <div class="card total-card">
-          <p>Total spent</p>
-          <div class="big">$0</div>
-          <p class="ph-text">Budget note.</p>
+          <p>Class funds spent</p>
+          <div class="big">$110.49</div>
+          <p>Team members supplied another $356.11 in parts at their own expense, and $415.61 in parts was borrowed.</p>
+          <p>Value of the parts on the final robot: $860.88.</p>
+          <p>Costs marked "est." are listing prices for the same or a similar part. TBD items are not included.</p>
         </div>
       </div>
     </div>
@@ -543,22 +588,24 @@
     <div class="container">
       <div class="page-head">
         <div class="idx">06</div>
-        <div><h1>Docs</h1><div class="sub ph-text">Subtitle</div></div>
+        <div><h1>Docs</h1><div class="sub">Our code and CAD</div></div>
       </div>
 
       <div class="doc-list">
-        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
-        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
-        <a href="#" class="card doc-row"><div><h3 class="ph-text">Link title</h3><p class="ph-text" style="margin:0;">Description.</p></div><span class="arrow">→</span></a>
+        <a href="https://github.com/ChritiKalHex/the-gripper" target="_blank" rel="noopener" class="card doc-row"><div><h3>GitHub Repository</h3><p style="margin:0;">All of our code, hardware files, and website source.</p></div><span class="arrow">→</span></a>
+        <a href="https://olin.onshape.com/documents/4eff1a132702e342dfd0c565/w/07a43ec5533250cabb8ab519/e/7486cc05c9f88d3951658137?aa=true&amp;renderMode=0&amp;uiState=6b248dcc330ba7a12d9096b3" target="_blank" rel="noopener" class="card doc-row"><div><h3>CAD Model</h3><p style="margin:0;">The full 3D model of the arm, wrist, and claw in Onshape.</p></div><span class="arrow">→</span></a>
       </div>
 
-      <h2 class="ph-text">Photos</h2>
+      <h2>Photos</h2>
       <div class="photo-grid">
         <img class="photo" src="images/sketch-wrist.jpg" alt="Sketch of the wrist assembly and arm">
         <img class="photo" src="images/sketch-claw-mount.jpg" alt="Sketch of the claw mounting plates">
         <img class="photo" src="images/early-claw-cad.jpg" alt="Early CAD model of the claw">
         <img class="photo" src="images/prototype.jpg" alt="Prototype arm on the workbench">
-        <img class="photo" src="images/actuator-test.jpg" alt="Testing a linear actuator by moving a PVC pipe up and down"><div class="ph-img"></div><div class="ph-img"></div><div class="ph-img"></div>
+        <img class="photo" src="images/actuator-test.jpg" alt="Testing a linear actuator by moving a PVC pipe up and down">
+        <img class="photo" src="images/sensor-wiring.jpg" alt="Wiring small components by hand">
+        <img class="photo" src="images/dispenser-board.jpg" alt="Dispenser board with relays and solenoid valves">
+        <img class="photo" src="images/control-box.jpg" alt="Control box with the emergency stop button">
       </div>
     </div>
   </section>
@@ -568,8 +615,8 @@
 <footer>
   <div class="foot">
     <div>
-      <h4 class="ph-text">The Gripper</h4>
-      <p class="ph-text">Tagline</p>
+      <h4>The Gripper</h4>
+      <p style="color:inherit;">A drink-making robot arm</p>
     </div>
     <div>
       <div class="label">Pages</div>
@@ -577,10 +624,10 @@
     </div>
     <div>
       <div class="label">About</div>
-      <span class="ph-text">School<br>Course • Year</span>
+      <span>Olin College of Engineering<br>Principles of Integrated Engineering • 2026</span>
     </div>
   </div>
-  <div class="copy ph-text">© Year Team Name</div>
+  <div class="copy">© 2026 The Gripper</div>
 </footer>
 
 <script>

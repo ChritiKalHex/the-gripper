@@ -1,2 +1,9 @@
 .DS_Store
-/Code/Robotic Arm and Dispencer Code/arm-drink-dispenser/.pio
+.venv/
+/.vscode/
+.pio/
+__pycache__/
+*.bak
+*-backups/
+/Claude outputs/
+/*.patch
