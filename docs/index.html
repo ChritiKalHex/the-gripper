@@ -312,7 +312,7 @@
         <div>
           <div class="design-section" id="design-1">
             <h2>System Design</h2>
-            <h3>System architecture diagram<img src="Gripper-wirring-diagram.pdf">
+            <h3>System architecture diagram<img src="Gripper-wirring-diagram.pdf" width="800px" height="2100px"/>
             <p>The Gripper splits control across 3 boards. A Raspberry Pi 5 is the brain, taking input from the Xbox controller and the Viam dashboard, then sending commands over USB serial to 2 ESP32s. One ESP32 runs the arm and the other one runs the drink dispensers.</p>
             <p>The arm ESP32 controls 5 stepper motors through motor drivers and a servo for the claw. 2 steppers power the linear actuators for the shoulder and elbow, one turns the base, and 2 drive the wrist through the differential drive. The dispenser ESP32 controls a relay module that opens and closes drink valves.</p>
             <p>All 5 stepper motors use the 24 V DC supply.</p>
