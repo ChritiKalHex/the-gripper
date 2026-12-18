@@ -1,5 +1,8 @@
 # Differential Wrist — Xbox controlled
 
+> This is our early wrist test on an Arduino UNO R4. The final arm runs on ESP32s. See
+> [gripper-firmware](Robotic%20Arm%20and%20Dispencer%20Code/gripper-firmware) for that code.
+
 A 2-axis (pitch + roll) 3D-printed bevel-gear differential wrist. Two NEMA 23 steppers on
 Lin Engineering R208 drivers are driven by an Arduino UNO R4, and an Xbox controller
 connected to a Mac steers it through a small Python script over USB serial.
@@ -23,8 +26,8 @@ Any published remix of this project must credit tiago and stay CC BY-SA.
 | File | What it does |
 |---|---|
 | `diff_wrist_xbox.ino` | Arduino firmware: serial commands (`P`/`R` moves) plus `J` jog mode for the controller |
-| `~/Downloads/xbox_wrist.py` | Mac side: reads the controller, sends jog commands to the Arduino |
-| `~/Downloads/basic_stepper_test/` | Test sketch, motor A only (see Troubleshooting) |
+| `xbox_wrist.py` | Mac side: reads the controller, sends jog commands to the Arduino |
+| `basic_stepper_test.ino` | Test sketch, motor A only (see Troubleshooting). Not in this repo |
 
 ## Hardware
 
@@ -89,11 +92,11 @@ stick reads 0.00 and no buttons register.
 3. Run:
 
 ```bash
-python3 ~/Downloads/xbox_wrist.py
+python3 xbox_wrist.py
 ```
 
 It finds the Arduino (`/dev/cu.usbmodem*`) by itself. To name the port yourself:
-`python3 ~/Downloads/xbox_wrist.py /dev/cu.usbmodemXXXX`.
+`python3 xbox_wrist.py /dev/cu.usbmodemXXXX`.
 
 4. Press **Y** to set the current pose as zero, then move the left stick.
 
@@ -118,7 +121,7 @@ ramps the wrist to a stop.
 ### Testing the controller only
 
 ```bash
-python3 ~/Downloads/xbox_wrist.py --show
+python3 xbox_wrist.py --show
 ```
 
 Prints raw axis values and pressed button numbers without touching the Arduino. Use it to

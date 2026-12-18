@@ -13,7 +13,10 @@
 //   STOP                halt all motion                     (B)
 //   JOG <axis> <-1..1>  velocity command, expires in 250 ms (sticks / triggers)
 //   MOVE <axis> <pos>   go to position in user units        (dashboard presets)
-//   SPEED <0..1>        global speed scale                  (d-pad up/down)
+//   SPEED <0..1>        global (master) speed scale         (d-pad up/down)
+//   SPEED <axis> <0..1> that axis's own speed trim; multiplies the master (dashboard sliders)
+//   ACCEL <axis> <0.05..1>  that axis's acceleration as a fraction of its config.h accel;
+//                       refused ("axis moving") while the axis is moving
 //   HOME                wrist: home = here, zero = here     (A)
 //   ZERO                wrist: zero = here                  (Y)
 //   ZERO RESET          wrist: zero back to home            (Y twice)
@@ -34,12 +37,12 @@ enum AxisId : int { AX_SHOULDER = 0, AX_ELBOW = 1, AX_BASE = 2, AX_PITCH = 3, AX
 enum class Cmd : uint8_t {
   None, Id, Ping, Status,
   Enable, Stop, Jog, Move, Speed, Home, Zero, ZeroReset, Claw,
-  Valve, CloseAll, SetPos
+  Valve, CloseAll, SetPos, AxisSpeed, Accel
 };
 
 struct Command {
   Cmd type = Cmd::None;
-  int axis = -1;            // axis index for JOG/MOVE, valve index for VALVE
+  int axis = -1;            // axis index for JOG/MOVE/AxisSpeed/Accel, valve index for VALVE
   float value = 0;          // velocity / position / speed / angle / 0|1
   const char* err = nullptr;
 };

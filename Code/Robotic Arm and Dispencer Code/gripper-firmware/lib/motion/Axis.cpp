@@ -12,6 +12,13 @@ void Axis::setEnabled(bool on) {
 
 void Axis::setSpeedScale(float s) { speed_ = clampf(s, 0.0f, 1.0f); }
 
+bool Axis::setAccelScale(float s) {
+  if (!has(s)) return false;
+  if (vel_ != 0.0f) return false;   // see the comment in Axis.h: never retune braking mid-motion
+  accelScale_ = clampf(s, kMinAccelScale, 1.0f);
+  return true;
+}
+
 void Axis::jog(float v, uint32_t nowUs) {
   v = clampf(v, -1.0f, 1.0f);
   if (v == 0.0f) {
@@ -63,7 +70,7 @@ int Axis::tick(uint32_t nowUs) {
 
   if (!enabled_) { vel_ = 0; accum_ = 0; return 0; }
 
-  const float a    = cfg_.accel;
+  const float a    = cfg_.accel * accelScale_;   // used for the ramp AND for every braking distance below
   const float vmax = cfg_.maxSpeed * speed_;
 
   // 1) What speed do we WANT right now?

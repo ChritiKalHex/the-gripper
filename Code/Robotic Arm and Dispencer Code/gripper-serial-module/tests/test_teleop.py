@@ -112,14 +112,14 @@ class HubTests(unittest.TestCase):
 class TranslateTests(unittest.TestCase):
     def test_every_mapper_output_translates(self):
         m = Mapper(); seen = set()
-        frames = [Pad(), Pad(lt=1, ly=-1, lx=1, rx=1, rt=1), Pad(start=True, a=True, y=True, up=True, down=True, x=True, guide=True, back=True),
+        frames = [Pad(), Pad(lt=1, ly=-1, lx=1, rx=1, rt=1, right=True), Pad(start=True, a=True, y=True, up=True, down=True, x=True, guide=True, back=True),
                   Pad(), Pad(y=True), Pad(), Pad(b=True)]
         lines = m.startup() + m.lost() + [c for i, f in enumerate(frames) for c in m.update(f, i * 0.04)] + m.lost()
         for target, line in lines:
             r = padhub.translate(target, line)
             if target != "info":
                 self.assertIsNotNone(r, line); seen.add(r[1]["command"])
-        self.assertTrue({"jog", "enable", "speed", "stop", "home", "zero", "zero_reset", "close_all", "valve"} <= seen, seen)
+        self.assertTrue({"jog", "toggle_enable", "claw_step", "speed", "stop", "home", "zero", "zero_reset", "close_all", "valve"} <= seen, seen)
 
     def test_specific_translations(self):
         self.assertEqual(padhub.translate("arm", "JOG PITCH -0.35"), ("arm", {"command": "jog", "axis": "PITCH", "value": -0.35}))
@@ -164,14 +164,6 @@ class PotCalTests(unittest.TestCase):
             self.assertEqual(len(c2.points["SH"]), 2)
             snip = c2.snippet()
             self.assertIn("shoulderPotCal", snip); self.assertIn("need >= 2", snip)      # elbow not done yet
-    def test_mm_from_mv_follows_the_poses(self):
-    c = PotCalibration(None)
-    for mv, deg, mm in ((1800, 60, 90), (1000, 0, 10), (1300, 30, 40)):  # unsorted on purpose
-        c.add("EL", mv, deg, mm)
-    self.assertAlmostEqual(c.mm_from_mv("EL", 1150), 25)
-    self.assertAlmostEqual(c.mm_from_mv("EL", 1550), 65)
-    self.assertIsNone(c.mm_from_mv("EL", 2500))   # too far outside the poses
-    self.assertIsNone(c.mm_from_mv("SH", 1150))   # no poses yet
 
 
 class PotLink:

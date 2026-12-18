@@ -131,7 +131,11 @@ def translate(target: str, line: str) -> Optional[Tuple[str, Dict[str, Any]]]:
         if verb == "JOG":
             return "arm", {"command": "jog", "axis": parts[1], "value": float(parts[2])}
         if verb == "EN":
+            if parts[1] == "TOGGLE":
+                return "arm", {"command": "toggle_enable"}
             return "arm", {"command": "enable", "value": parts[1] == "1"}
+        if verb == "CLAWSTEP":
+            return "arm", {"command": "claw_step", "delta": float(parts[1])}
         if verb == "SPEED":
             return "arm", {"command": "speed", "value": float(parts[1])}
         if verb == "STOP":

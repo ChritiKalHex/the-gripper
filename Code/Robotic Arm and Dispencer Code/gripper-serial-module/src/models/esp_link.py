@@ -133,6 +133,7 @@ class EspLink:
         self._ser: Optional[serial.Serial] = None
         self._wlock = threading.Lock()                      # serialises writes
         self._req_lock = threading.Lock()                   # one request/reply at a time
+        self._stop_count = 0                                # bumped by every stop, so move_all can tell it was stopped
         self._replies: "queue.Queue[str]" = queue.Queue()
         self._jog_lock = threading.Lock()
         self._jogs: Dict[str, Tuple[float, float, float]] = {}   # axis -> (value, last_client_update, last_sent)
@@ -170,23 +171,40 @@ class EspLink:
     def request(self, line: str, timeout: float = REPLY_TIMEOUT_S) -> Tuple[str, str]:
         """Send a command and wait for the ESP's OK / ERR. Returns (status, text);
         status is OK, ERR, TIMEOUT or DISCONNECTED."""
+        with self._req_lock:
+            return self._request_locked(line, timeout)
+
+    def _request_locked(self, line: str, timeout: float = REPLY_TIMEOUT_S) -> Tuple[str, str]:
         if not self.connected:
             return "DISCONNECTED", self.last_error or "not connected"
-        with self._req_lock:
-            while True:                                     # drop stale replies
-                try:
-                    self._replies.get_nowait()
-                except queue.Empty:
-                    break
-            if not self._send(line):
-                return "DISCONNECTED", self.last_error
+        while True:                                         # drop stale replies
             try:
-                reply = self._replies.get(timeout=timeout)
+                self._replies.get_nowait()
             except queue.Empty:
-                return "TIMEOUT", "no reply from ESP"
+                break
+        if not self._send(line):
+            return "DISCONNECTED", self.last_error
+        try:
+            reply = self._replies.get(timeout=timeout)
+        except queue.Empty:
+            return "TIMEOUT", "no reply from ESP"
         if reply == "OK":
             return "OK", ""
         return "ERR", reply[3:].strip() or "error"
+
+    def move_all(self, targets: Dict[str, float]) -> Tuple[str, str]:
+        """Start several MOVEs as one unit. A STOP that arrives partway wins: the remaining MOVEs are never
+        sent, and the STOP goes out after the ones that were. If any MOVE fails, the others are stopped."""
+        before = self._stop_count
+        with self._req_lock:
+            for axis, value in targets.items():
+                if self._stop_count != before:
+                    return "ERR", "stopped"
+                res = self._request_locked(f"MOVE {axis} {value:.3f}")
+                if res[0] != "OK":
+                    self._request_locked("STOP")
+                    return res[0], f"{axis}: {res[1]}"
+        return "OK", ""
 
     def set_jog(self, axis: str, value: float) -> None:
         """value != 0 starts/refreshes a held jog; 0 stops it immediately."""
@@ -201,6 +219,7 @@ class EspLink:
         self._send(f"JOG {axis} {value:.2f}")
 
     def stop_all(self) -> Tuple[str, str]:
+        self._stop_count += 1                               # before waiting for the lock: cuts a move_all short
         with self._jog_lock:
             self._jogs.clear()
         return self.request("STOP" if self.role == "arm" else "CLOSEALL")

@@ -132,6 +132,80 @@ void test_halt_is_instant() {
   TEST_ASSERT_EQUAL(s, a.steps());
 }
 
+// ---- per-axis speed trim and accel scale ----------------------------------
+
+void test_accel_scale_slows_the_ramp() {
+  Axis fast(cfg100()), slow(cfg100());
+  full(fast);
+  full(slow);
+  TEST_ASSERT_TRUE(slow.setAccelScale(0.25f)); // 20 -> 5 u/s^2
+  uint32_t t1 = 1000, t2 = 1000;
+  run(fast, t1, 500000, 1.0f);
+  run(slow, t2, 500000, 1.0f);
+  // After 0.5 s: 20 u/s^2 has reached the 10 u/s cap, 5 u/s^2 is only at ~2.5 u/s.
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 10.0f, fast.velocity());
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 2.5f, slow.velocity());
+  // And it still gets to full speed eventually (0.5 s -> 2 s).
+  run(slow, t2, 2000000, 1.0f);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 10.0f, slow.velocity());
+}
+
+void test_accel_scale_is_clamped_and_reported() {
+  Axis a(cfg100());
+  TEST_ASSERT_TRUE(a.setAccelScale(0.0f));
+  TEST_ASSERT_EQUAL_FLOAT(Axis::kMinAccelScale, a.accelScale()); // never ~0: braking math divides by accel
+  TEST_ASSERT_TRUE(a.setAccelScale(7.0f));
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, a.accelScale());
+  TEST_ASSERT_FALSE(a.setAccelScale(NAN));
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, a.accelScale());
+}
+
+void test_accel_scale_refused_while_moving() {
+  Axis a(cfg100());
+  uint32_t t = 1000;
+  full(a);
+  run(a, t, 500000, 1.0f);
+  TEST_ASSERT_TRUE(a.velocity() > 1.0f);
+  TEST_ASSERT_FALSE(a.setAccelScale(0.1f));
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, a.accelScale());
+  a.halt();
+  TEST_ASSERT_TRUE(a.setAccelScale(0.1f)); // fine once it is standing still
+  TEST_ASSERT_EQUAL_FLOAT(0.1f, a.accelScale());
+}
+
+void test_soft_limit_holds_at_low_accel() {
+  AxisConfig c = cfg100();
+  c.minPos = 0;
+  c.maxPos = 10;
+  Axis a(c);
+  uint32_t t = 1000;
+  full(a);
+  TEST_ASSERT_TRUE(a.setAccelScale(Axis::kMinAccelScale)); // 1 u/s^2: a 10 u/s axis needs 50 u to stop...
+  run(a, t, 20000000, 1.0f);                               // ...so it must start braking very early
+  TEST_ASSERT_TRUE(a.absPosition() <= 10.0f + 0.011f);
+  TEST_ASSERT_TRUE(a.absPosition() > 5.0f);
+}
+
+void test_move_stops_on_target_at_low_accel() {
+  Axis a(cfg100());
+  uint32_t t = 1000;
+  full(a);
+  TEST_ASSERT_TRUE(a.setAccelScale(0.1f));
+  a.moveTo(5.0f);
+  run(a, t, 8000000);
+  TEST_ASSERT_FLOAT_WITHIN(0.011f, 5.0f, a.position());
+  TEST_ASSERT_TRUE(a.mode() == Axis::Mode::Idle);
+}
+
+void test_speed_scale_limits_cruise_speed() {
+  Axis a(cfg100());
+  a.setEnabled(true);
+  a.setSpeedScale(0.5f * 0.4f); // master 50% x axis trim 40% = 20% of 10 u/s
+  uint32_t t = 1000;
+  run(a, t, 2000000, 1.0f);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 2.0f, a.velocity());
+}
+
 static void runWrist(Wrist &w, Axis &p, Axis &r, uint32_t &t, uint32_t durUs, float pv, float rv,
                      long &cntA, long &cntB) {
   const uint32_t end = t + durUs;
@@ -142,7 +216,7 @@ static void runWrist(Wrist &w, Axis &p, Axis &r, uint32_t &t, uint32_t durUs, fl
       r.jog(rv, t);
       nextJog = t + 100000;
     }
-    
+
     int a = 0, b = 0;
     w.tick(t, a, b);
     cntA += a;
@@ -221,6 +295,29 @@ void test_parser_valid() {
   TEST_ASSERT_TRUE(c.type == Cmd::Speed);
 }
 
+void test_parser_speed_and_accel() {
+  Command c = P("SPEED 0.25");
+  TEST_ASSERT_TRUE(c.type == Cmd::Speed); // still the master scale
+  TEST_ASSERT_EQUAL_FLOAT(0.25f, c.value);
+  c = P("SPEED 0"); // "0" with no second number is a value, not the shoulder
+  TEST_ASSERT_TRUE(c.type == Cmd::Speed);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.value);
+  c = P("speed el 0.4");
+  TEST_ASSERT_TRUE(c.type == Cmd::AxisSpeed);
+  TEST_ASSERT_EQUAL(AX_ELBOW, c.axis);
+  TEST_ASSERT_EQUAL_FLOAT(0.4f, c.value);
+  c = P("SPEED 0 0.4"); // with two arguments the first is an axis
+  TEST_ASSERT_TRUE(c.type == Cmd::AxisSpeed);
+  TEST_ASSERT_EQUAL(AX_SHOULDER, c.axis);
+  c = P("ACCEL ROLL 0.5");
+  TEST_ASSERT_TRUE(c.type == Cmd::Accel);
+  TEST_ASSERT_EQUAL(AX_ROLL, c.axis);
+  TEST_ASSERT_EQUAL_FLOAT(0.5f, c.value);
+  c = P("CLAW 120");
+  TEST_ASSERT_TRUE(c.type == Cmd::Claw);
+  TEST_ASSERT_EQUAL_FLOAT(120.0f, c.value);
+}
+
 void test_setpos_parse_and_rebase() {
   Command c = P("SETPOS el 42.5");
   TEST_ASSERT_TRUE(c.type == Cmd::SetPos);
@@ -277,6 +374,18 @@ void test_parser_rejects_garbage() {
   P("JOG SH 1 2", false);
   P("ZERO FOO", false);
   P("SPEED nan", false);
+  P("SPEED", false);
+  P("SPEED NOPE 0.5", false);
+  P("SPEED SH abc", false);
+  P("SPEED 0.5 0.5", false); // 0.5 is not an axis
+  P("SPEED SH 0.5 1", false);
+  P("ACCEL", false);
+  P("ACCEL SH", false);
+  P("ACCEL 0.5", false);
+  P("ACCEL NOPE 0.5", false);
+  P("ACCEL SH nan", false);
+  P("CLAW", false);
+  P("CLAW 90 1", false);
 }
 
 void test_line_reader() {
@@ -325,10 +434,17 @@ int main(int, char **) {
   RUN_TEST(test_idle_stick_does_not_cancel_move);
   RUN_TEST(test_zero_moves_but_limits_do_not);
   RUN_TEST(test_halt_is_instant);
+  RUN_TEST(test_accel_scale_slows_the_ramp);
+  RUN_TEST(test_accel_scale_is_clamped_and_reported);
+  RUN_TEST(test_accel_scale_refused_while_moving);
+  RUN_TEST(test_soft_limit_holds_at_low_accel);
+  RUN_TEST(test_move_stops_on_target_at_low_accel);
+  RUN_TEST(test_speed_scale_limits_cruise_speed);
   RUN_TEST(test_wrist_pitch_moves_both_same_way);
   RUN_TEST(test_wrist_roll_moves_motors_opposite);
   RUN_TEST(test_wrist_mix_matches_pitch_plus_minus_roll);
   RUN_TEST(test_parser_valid);
+  RUN_TEST(test_parser_speed_and_accel);
   RUN_TEST(test_setpos_parse_and_rebase);
   RUN_TEST(test_parser_rejects_garbage);
   RUN_TEST(test_line_reader);

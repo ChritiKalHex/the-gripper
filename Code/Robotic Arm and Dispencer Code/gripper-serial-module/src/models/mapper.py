@@ -1,17 +1,18 @@
 """
 Controller logic: a Pad snapshot in, text commands out. NO Viam, NO serial, NO pygame: unit-testable.
 
-This is the same Mapper as pi/gamepad_bridge.py (laptop tool). Edit the mapping HERE for the Viam
-module; the laptop tool keeps its own copy.
+pi/controller_bridge.py (laptop tool) keeps its own copy of this mapping. Edit the mapping HERE for the Viam
+module.
 
 CONTROLS
   LT / RT          jog shoulder / elbow         LB / RB    reverse LT / RT while held
   Right stick X    base                         Left stick up/down = pitch, left/right = roll
-  Start            enable motors                B          STOP everything (also closes valves)
+  Start            enable / disable motors      B          STOP everything (also closes valves)
   A                wrist: set home here         Y          wrist: set zero here (twice = back to home)
-  D-pad up/down    speed +/- 10%                Back       log status
+  D-pad up/down    speed +/- 10%                D-pad left/right   claw servo (hold to move)
   X                select next valve            Guide      open/close the selected valve
-After B, sticks/triggers are ignored until you let go of all of them.
+  Back             log status
+After B, sticks/triggers/claw are ignored until you let go of all of them.
 """
 from dataclasses import dataclass
 
@@ -23,8 +24,11 @@ PING_PERIOD_S = 0.3        # dispenser closes its valves if silent for 1 s
 DOUBLE_PRESS_S = 0.5       # Y twice within this = reset zero to home
 SPEED_STEP = 0.1
 NUM_VALVES = 3
+CLAW_RATE_DPS = 60.0       # claw servo speed while D-pad left/right is held, degrees per second
+CLAW_NUDGE_DEG = 2         # movement from a single tap
 # Flip a sign here if an axis moves the wrong way (or flip invertDir in the firmware's config.h).
-SIGN = {"SH": 1, "EL": 1, "BASE": 1, "PITCH": 1, "ROLL": 1}
+# CLAW: +1 means D-pad RIGHT increases the servo angle.
+SIGN = {"SH": 1, "EL": 1, "BASE": 1, "PITCH": 1, "ROLL": 1, "CLAW": 1}
 
 
 # ------------------------- pure logic (unit tested) -------------------------
@@ -60,6 +64,9 @@ class Mapper:
         self.last_y = -1e9
         self.latched = False        # set by B: ignore motion inputs until everything is neutral
         self.connected = False
+        self.claw_dir = 0           # -1 / 0 / +1 while a D-pad left/right is being held
+        self.claw_t = 0.0
+        self.claw_owed = 0.0        # fraction of a degree not yet sent
 
     def startup(self):
         return [("arm", f"SPEED {self.speed:.2f}")]
@@ -73,10 +80,29 @@ class Mapper:
         self.last_jog = {}
         self.prev = Pad()
         self.latched = True
+        self.claw_dir = 0
         return [("info", "controller lost: stopping"), ("arm", "STOP"), ("dispenser", "CLOSEALL")]
 
     def _hit(self, pad, name):  # rising edge
         return getattr(pad, name) and not getattr(self.prev, name)
+
+    def _claw(self, pad: Pad, now: float):
+        """Relative claw steps. The module adds them to the angle the ESP reports, so the dashboard
+        slider and the D-pad never fight over a stale position."""
+        direction = 0 if self.latched else (int(pad.right) - int(pad.left)) * SIGN["CLAW"]
+        if direction == 0:
+            self.claw_dir = 0
+            return []
+        if direction != self.claw_dir:                              # new press: small immediate nudge
+            self.claw_dir, self.claw_t, self.claw_owed = direction, now, 0.0
+            return [("arm", f"CLAWSTEP {direction * CLAW_NUDGE_DEG}")]
+        self.claw_owed += CLAW_RATE_DPS * min(0.1, now - self.claw_t)    # cap: no jump after a stall
+        self.claw_t = now
+        step = int(self.claw_owed)
+        if step == 0:
+            return []
+        self.claw_owed -= step
+        return [("arm", f"CLAWSTEP {direction * step}")]
 
     def update(self, pad: Pad, now: float):
         out = []
@@ -97,7 +123,7 @@ class Mapper:
             "ROLL":  SIGN["ROLL"]  * dz(pad.lx, DEADZONE),
         }
         want = {k: round(v, 2) for k, v in want.items()}
-        if self.latched and all(v == 0 for v in want.values()):
+        if self.latched and all(v == 0 for v in want.values()) and not (pad.left or pad.right):
             self.latched = False
         for ax, v in want.items():
             if self.latched:
@@ -107,10 +133,11 @@ class Mapper:
             elif self.last_jog.get(ax, 0) != 0:
                 out.append(("arm", f"JOG {ax} 0"))                  # once, on release
             self.last_jog[ax] = v
+        out += self._claw(pad, now)
 
         # ---- buttons (edge-triggered) ----
         if self._hit(pad, "start"):
-            out.append(("arm", "EN 1"))
+            out.append(("arm", "EN TOGGLE"))        # the module decides from what the ESP reports
         if self._hit(pad, "a"):
             out.append(("arm", "HOME"))
         if self._hit(pad, "y"):

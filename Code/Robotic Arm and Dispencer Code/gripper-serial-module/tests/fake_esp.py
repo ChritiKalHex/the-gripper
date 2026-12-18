@@ -49,7 +49,7 @@ class FakeEsp:
             self._write("OK\n" if self.enabled else "ERR disabled\n")
         elif line.startswith("JOG"):
             pass                                              # jogs are silent, like the firmware
-        elif line in ("STOP", "CLOSEALL", "HOME", "ZERO", "ZERO RESET") or line.startswith(("SPEED", "CLAW", "VALVE")):
+        elif line in ("STOP", "CLOSEALL", "HOME", "ZERO", "ZERO RESET") or line.startswith(("SPEED", "ACCEL", "CLAW", "VALVE")):
             self._write("OK\n")
 
     def _stat(self):
